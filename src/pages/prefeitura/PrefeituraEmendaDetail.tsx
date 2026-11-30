@@ -1,3 +1,4 @@
+import { calcRendimentos } from "@/lib/rendimentos";
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -82,9 +83,7 @@ const PrefeituraEmendaDetail = () => {
     const valorRepassado = Number((emenda as any).valor_repassado || 0);
     const valorEmpenhadoRaw = Number(emenda.valor_empenhado || 0);
     const valorPago = Number(emenda.valor_pago || 0);
-    const rendimentos = emenda.especial && valorPago > valorEmpenhadoRaw ? valorPago - valorEmpenhadoRaw : 0;
-    const valorEmpenhado = emenda.especial ? valorEmpenhadoRaw + rendimentos : valorEmpenhadoRaw;
-    const valorTotal = emenda.especial ? valorRepassado + rendimentos : valor + contrapartida;
+    const { rendimentos, valorTotal, valorEmpenhado } = calcRendimentos(emenda);
     const progressPercent = valorTotal > 0 ? Math.min((valorExecutado / valorTotal) * 100, 100) : 0;
 
     // Generate Plano de Trabalho section
@@ -367,12 +366,7 @@ const PrefeituraEmendaDetail = () => {
   const valorEmpenhadoRaw = Number(emenda.valor_empenhado || 0);
   const valorLiquidado = Number(emenda.valor_liquidado || 0);
   const valorPago = Number(emenda.valor_pago || 0);
-  const rendimentos = emenda.especial && valorPago > valorEmpenhadoRaw ? valorPago - valorEmpenhadoRaw : 0;
-  // Para emendas PIX, empenhado efetivo inclui rendimentos (devem bater com Valor Total)
-  const valorEmpenhado = emenda.especial ? valorEmpenhadoRaw + rendimentos : valorEmpenhadoRaw;
-  const valorTotal = emenda.especial
-    ? valorRepassado + rendimentos
-    : valor + contrapartida;
+  const { rendimentos, valorTotal, valorEmpenhado } = calcRendimentos(emenda);
   const progressPercent = valorTotal > 0 ? Math.min((valorExecutado / valorTotal) * 100, 100) : 0;
 
   return (
@@ -470,9 +464,9 @@ const PrefeituraEmendaDetail = () => {
                         <Zap className="h-3 w-3" /> Emenda PIX
                       </span>
                     )}
-                    {emenda.especial && valorPago > valorEmpenhado && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400" title={`Pago (${formatCurrency(valorPago)}) excede Empenhado (${formatCurrency(valorEmpenhado)}) — diferença de ${formatCurrency(valorPago - valorEmpenhado)}`}>
-                        <TrendingUp className="h-3 w-3" /> Rendimentos
+                    {rendimentos > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400" title={`Rendimentos de aplicação: ${formatCurrency(rendimentos)}`}>
+                        <TrendingUp className="h-3 w-3" /> Rendimentos de Aplicação
                       </span>
                     )}
                     {(emenda as any).programa && (
@@ -521,9 +515,9 @@ const PrefeituraEmendaDetail = () => {
                     {formatCurrency(valorRepassado)}
                   </p>
                 </div>
-                {emenda.especial && rendimentos > 0 && (
+                {rendimentos > 0 && (
                   <div>
-                    <p className="text-sm text-muted-foreground">Rendimentos</p>
+                    <p className="text-sm text-muted-foreground">Rendimentos de Aplicação</p>
                     <p className="text-lg font-semibold text-emerald-600 dark:text-emerald-400">
                       {formatCurrency(rendimentos)}
                     </p>

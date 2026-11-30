@@ -1,3 +1,4 @@
+import { calcRendimentos } from "@/lib/rendimentos";
 import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
@@ -97,9 +98,7 @@ const EmendaDetail = () => {
     const valorRepassado = Number((emenda as any).valor_repassado || 0);
     const valorEmpenhadoRaw = Number(emenda.valor_empenhado || 0);
     const valorPago = Number(emenda.valor_pago || 0);
-    const rendimentos = emenda.especial && valorPago > valorEmpenhadoRaw ? valorPago - valorEmpenhadoRaw : 0;
-    const valorEmpenhado = emenda.especial ? valorEmpenhadoRaw + rendimentos : valorEmpenhadoRaw;
-    const valorTotal = emenda.especial ? valorRepassado + rendimentos : valor + contrapartida;
+    const { rendimentos, valorTotal, valorEmpenhado } = calcRendimentos(emenda);
     const progressPercent = valorTotal > 0 ? Math.min((valorExecutado / valorTotal) * 100, 100) : 0;
 
     const planoTrabalhoHtml = planoTrabalho ? `
@@ -287,9 +286,7 @@ const EmendaDetail = () => {
   const valorLiquidado = Number(emenda.valor_liquidado || 0);
   const valorPago = Number(emenda.valor_pago || 0);
   const contrapartida = Number(emenda.contrapartida || 0);
-  const rendimentos = emenda.especial && valorPago > valorEmpenhadoRaw ? valorPago - valorEmpenhadoRaw : 0;
-  const valorEmpenhado = emenda.especial ? valorEmpenhadoRaw + rendimentos : valorEmpenhadoRaw;
-  const valorTotal = emenda.especial ? valorRepassado + rendimentos : valor + contrapartida;
+  const { rendimentos, valorTotal, valorEmpenhado } = calcRendimentos(emenda);
   const progressPercent = valorTotal > 0 ? Math.min((valorExecutado / valorTotal) * 100, 100) : 0;
 
   return (
@@ -436,6 +433,14 @@ const EmendaDetail = () => {
               {formatCurrency(valorRepassado)}
             </p>
           </div>
+          {rendimentos > 0 && (
+            <div className="rounded-lg bg-emerald-500/10 p-3">
+              <p className="text-xs text-muted-foreground">Rendimentos de Aplicação</p>
+              <p className="text-lg font-semibold text-emerald-600">
+                {formatCurrency(rendimentos)}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Execução Orçamentária - Empenhado/Liquidado/Pago */}

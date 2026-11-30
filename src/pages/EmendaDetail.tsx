@@ -1,3 +1,4 @@
+import { formatDocumentoFornecedor } from '@/lib/documento';
 import { calcRendimentos } from "@/lib/rendimentos";
 import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -127,7 +128,7 @@ const EmendaDetail = () => {
         ${empresas.map(emp => `
           <div style="background: #f8fafc; padding: 12px; border-radius: 6px; margin-top: 8px;">
             <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-              <div><strong>${emp.nome_empresa}</strong><br><span style="font-size: 10px; color: #666;">CNPJ: ${emp.cnpj} | Empenho: ${emp.numero_empenho}</span></div>
+              <div><strong>${emp.nome_empresa}</strong><br><span style="font-size: 10px; color: #666;">${formatDocumentoFornecedor(emp.cnpj)} | Empenho: ${emp.numero_empenho}</span></div>
               <div style="text-align: right;"><strong style="color: #1a365d;">${formatCurrency(emp.pagamentos?.reduce((sum, p) => sum + Number(p.valor), 0) || 0)}</strong></div>
             </div>
             ${emp.pagamentos?.length ? `

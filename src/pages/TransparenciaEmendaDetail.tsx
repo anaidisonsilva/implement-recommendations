@@ -1,3 +1,4 @@
+import { formatDocumentoFornecedor } from '@/lib/documento';
 import { useParams, Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -114,7 +115,7 @@ const TransparenciaEmendaDetail = () => {
           <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
             <div>
               <strong>${emp.nome_empresa}</strong><br>
-              <span style="color: #666; font-size: 12px;">CNPJ: ${emp.cnpj} | Empenho: ${emp.numero_empenho}</span>
+              <span style="color: #666; font-size: 12px;">${formatDocumentoFornecedor(emp.cnpj)} | Empenho: ${emp.numero_empenho}</span>
             </div>
             <div style="text-align: right;">
               <strong style="color: #0066cc;">${formatCurrency(emp.pagamentos?.reduce((sum, p) => sum + Number(p.valor), 0) || 0)}</strong><br>

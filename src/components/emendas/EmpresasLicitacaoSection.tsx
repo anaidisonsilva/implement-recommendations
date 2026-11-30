@@ -1,3 +1,4 @@
+import { formatDocumentoFornecedor } from '@/lib/documento';
 import { useState } from 'react';
 import {
   Building2,
@@ -255,10 +256,10 @@ const EmpresasLicitacaoSection = ({ emendaId, readOnly = false }: EmpresasLicita
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="cnpj">CNPJ *</Label>
+                  <Label htmlFor="cnpj">CNPJ ou CPF *</Label>
                   <Input
                     id="cnpj"
-                    placeholder="00.000.000/0000-00"
+                    placeholder="CNPJ ou CPF (pessoa física)"
                     value={empresaForm.cnpj}
                     onChange={(e) => setEmpresaForm({ ...empresaForm, cnpj: e.target.value })}
                     required
@@ -304,7 +305,7 @@ const EmpresasLicitacaoSection = ({ emendaId, readOnly = false }: EmpresasLicita
                       <div>
                         <p className="font-medium text-foreground">{empresa.nome_empresa}</p>
                         <p className="text-sm text-muted-foreground">
-                          CNPJ: {empresa.cnpj}
+                          {formatDocumentoFornecedor(empresa.cnpj)}
                         </p>
                       </div>
                     </div>

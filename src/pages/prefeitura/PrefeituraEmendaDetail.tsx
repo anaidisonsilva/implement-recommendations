@@ -1,3 +1,4 @@
+import { formatDocumentoFornecedor } from '@/lib/documento';
 import { calcRendimentos } from "@/lib/rendimentos";
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
@@ -162,7 +163,7 @@ const PrefeituraEmendaDetail = () => {
             <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
               <div>
                 <strong>${empresa.nome_empresa}</strong>
-                <div style="font-size: 11px; color: #666;">CNPJ: ${empresa.cnpj}</div>
+                <div style="font-size: 11px; color: #666;">${formatDocumentoFornecedor(empresa.cnpj)}</div>
               </div>
               <div style="text-align: right; font-size: 11px; color: #666;">
                 Empenho: ${empresa.numero_empenho}

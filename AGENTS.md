@@ -1,0 +1,1 @@
+- Emendas uniqueness: (prefeitura_id, numero, numero_proposta, year of data_disponibilizacao) — same emenda can have several propostas and numbers repeat across years.

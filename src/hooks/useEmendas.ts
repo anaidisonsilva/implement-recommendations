@@ -156,7 +156,7 @@ export const useCreateEmenda = () => {
       toast.success('Emenda cadastrada com sucesso!');
     },
     onError: (error: Error) => {
-      toast.error(`Erro ao cadastrar emenda: ${error.message}`);
+      toast.error(error.message.includes('emendas_numero_proposta_ano_uniq') ? 'Já existe essa emenda com a mesma proposta neste ano. Use outro Nº de Proposta.' : `Erro ao cadastrar emenda: ${error.message}`);
     },
   });
 };
@@ -182,7 +182,7 @@ export const useUpdateEmenda = () => {
       toast.success('Emenda atualizada com sucesso!');
     },
     onError: (error: Error) => {
-      toast.error(`Erro ao atualizar emenda: ${error.message}`);
+      toast.error(error.message.includes('emendas_numero_proposta_ano_uniq') ? 'Já existe essa emenda com a mesma proposta neste ano. Use outro Nº de Proposta.' : `Erro ao atualizar emenda: ${error.message}`);
     },
   });
 };

@@ -1,0 +1,2 @@
+ALTER TABLE public.emendas DROP CONSTRAINT IF EXISTS emendas_numero_key;
+CREATE UNIQUE INDEX IF NOT EXISTS emendas_numero_proposta_ano_uniq ON public.emendas (prefeitura_id, numero, COALESCE(numero_proposta,''), (EXTRACT(YEAR FROM data_disponibilizacao))) WHERE numero IS NOT NULL AND numero <> '';

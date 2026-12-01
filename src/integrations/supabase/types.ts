@@ -27,6 +27,7 @@ export type Database = {
           table_name: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           changed_fields?: string[] | null
@@ -64,6 +65,7 @@ export type Database = {
           plano_trabalho_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data_fim: string
@@ -105,6 +107,7 @@ export type Database = {
           uploaded_by: string | null
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emenda_id?: string | null
@@ -193,6 +196,7 @@ export type Database = {
           valor_pago: number
           valor_repassado: number
         }
+        ComputedFields: never
         Insert: {
           anuencia_previa_sus?: boolean | null
           banco?: string | null
@@ -307,6 +311,7 @@ export type Database = {
           numero_empenho: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cnpj: string
           created_at?: string
@@ -360,6 +365,7 @@ export type Database = {
           url_boleto_pdf: string | null
           valor: number
         }
+        ComputedFields: never
         Insert: {
           asaas_payment_id?: string | null
           created_at?: string
@@ -419,6 +425,7 @@ export type Database = {
           updated_at: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -462,6 +469,7 @@ export type Database = {
           objeto: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -515,6 +523,7 @@ export type Database = {
           updated_at: string
           valor_plano: number | null
         }
+        ComputedFields: never
         Insert: {
           asaas_customer_id?: string | null
           ativo?: boolean
@@ -559,6 +568,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           cargo?: string | null
           created_at?: string
@@ -591,6 +601,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -615,6 +626,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -683,6 +695,7 @@ export type Database = {
           valor: number | null
           valor_executado: number | null
         }
+        ComputedFields: never
         Insert: {
           anuencia_previa_sus?: boolean | null
           cnpj_recebedor?: string | null
@@ -785,6 +798,7 @@ export type Database = {
           slug: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean | null
           created_at?: string | null

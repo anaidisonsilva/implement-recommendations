@@ -75,7 +75,7 @@ const TransparenciaPix = () => {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1800px] px-4 py-6 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <Button variant="ghost" size="icon" asChild>
@@ -122,7 +122,7 @@ const TransparenciaPix = () => {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[1800px] px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8 rounded-xl border border-warning/30 bg-warning/10 p-4">
           <p className="text-sm text-muted-foreground">
             <strong className="text-warning">Painel público PIX:</strong> aqui aparecem somente as emendas marcadas como especiais / PIX.

@@ -81,7 +81,7 @@ const PrefeituraAuth = () => {
     <div className="flex min-h-screen flex-col bg-background">
       {/* Header */}
       <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-7xl px-4 py-4">
+        <div className="mx-auto w-full max-w-[1800px] px-4 py-4">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" asChild>
               <Link to={`/p/${slug}`}>

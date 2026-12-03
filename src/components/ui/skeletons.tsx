@@ -154,7 +154,7 @@ export const PageHeaderSkeleton = () => (
 
 export const PortalHeaderSkeleton = () => (
   <header className="border-b border-border bg-card animate-fade-in">
-    <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-[1800px] px-4 py-4 sm:px-6 lg:px-8">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Skeleton className="h-12 w-12 rounded-lg" />
@@ -199,7 +199,7 @@ export const FullDashboardSkeleton = () => (
 export const FullPortalSkeleton = () => (
   <div className="min-h-screen bg-background">
     <PortalHeaderSkeleton />
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-6">
+    <main className="mx-auto w-full max-w-[1800px] px-4 py-8 sm:px-6 lg:px-8 space-y-6">
       <PortalStatsSkeleton />
       <ChartsGridSkeleton />
       <VigenciaCardsSkeleton />

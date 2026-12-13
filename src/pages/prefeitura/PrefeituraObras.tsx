@@ -169,15 +169,15 @@ const PrefeituraObras = () => {
                           <table className="w-full text-xs">
                             <thead><tr className="border-b border-border text-left text-muted-foreground">
                               <th className="py-1 pr-2">Item</th><th className="pr-2">Descrição</th><th className="pr-2">Un.</th><th className="pr-2 text-right">Qtd.</th>
-                              <th className="pr-2 text-right">Estimado</th><th className="text-right">Contratado</th>
+                              <th className="pr-2 text-right">Total estimado</th><th className="text-right">Total contratado</th>
                             </tr></thead>
                             <tbody>
                               {[...o.obra_itens].sort((a: any, b: any) => a.numero_item - b.numero_item).map((i: any) => (
                                 <tr key={i.id} className="border-b border-border/50">
                                   <td className="py-1 pr-2">{i.numero_item}</td><td className="pr-2">{i.descricao}</td><td className="pr-2">{i.unidade}</td>
                                   <td className="pr-2 text-right">{Number(i.quantidade).toLocaleString('pt-BR')}</td>
-                                  <td className="pr-2 text-right">{brl(Number(i.valor_unitario_estimado))}</td>
-                                  <td className="text-right">{i.valor_unitario_contratado == null ? '-' : brl(Number(i.valor_unitario_contratado))}</td>
+                                  <td className="pr-2 text-right">{brl(Number(i.valor_unitario_estimado) * Number(i.quantidade))}</td>
+                                  <td className="text-right">{i.valor_unitario_contratado == null ? '-' : brl(Number(i.valor_unitario_contratado) * Number(i.quantidade))}</td>
                                 </tr>
                               ))}
                             </tbody>

@@ -21,10 +21,12 @@ describe('arquivos da obra', () => {
     expect(itens[0].valor_unitario_contratado).toBe(30912.3);
     expect(itens[24].valor_unitario_contratado).toBe(3000.6);
   });
-  it('trata o valor de cada arquivo como total do item, sem multiplicar pela quantidade', () => {
+  it('multiplica o valor unitário pela quantidade nos arquivos inicial e final', () => {
     const itens = juntarItens(imp, exp);
-    expect(itens[1]).toMatchObject({ quantidade: 23, valor_unitario_contratado: 22292.1 });
-    expect(totalItens(itens).estimado).toBeCloseTo(3005503.01, 2);
-    expect(totalItens(itens).contratado).toBeCloseTo(2673573.8, 2);
+    expect(itens[1]).toMatchObject({ quantidade: 23, valor_unitario_estimado: 24769.4035, valor_unitario_contratado: 22292.1 });
+    expect(itens[1].valor_unitario_estimado * itens[1].quantidade).toBeCloseTo(569696.2805, 4);
+    expect(Number(itens[1].valor_unitario_contratado) * itens[1].quantidade).toBeCloseTo(512718.3, 2);
+    expect(totalItens(itens).estimado).toBeCloseTo(3550429.8905, 4);
+    expect(totalItens(itens).contratado).toBeCloseTo(3164000, 2);
   });
 });

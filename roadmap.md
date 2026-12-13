@@ -1,6 +1,4 @@
 # Tarefas
 
-- [x] Cadastrar quantitativos executados e preços efetivamente pagos por item, inclusive itens manuais.
-- [x] Exibir tabela pesquisável e exportação CSV no detalhe de cada obra.
-- [x] Evidenciar dados ainda não informados e orientação de atualização após conclusão.
-- [x] Testar cálculos, exportação e rejeição de item externo à obra na gravação.
+- [x] Exportar dados gerais, contrato, valores, todos os itens, execução, medições e links dos anexos da obra em CSV.
+- [x] Conferir o arquivo baixado no portal, inclusive com busca de itens ativa.

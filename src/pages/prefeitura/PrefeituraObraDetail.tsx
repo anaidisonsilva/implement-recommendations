@@ -3,9 +3,10 @@ import { usePrefeituraBySlug } from '@/hooks/usePrefeituras';
 import { useObras } from '@/hooks/useObras';
 import ObraPublicCard from '@/components/obras/ObraPublicCard';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Building2, Loader2 } from 'lucide-react';
+import { ArrowLeft, Building2, Download, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { parseSafeDate } from '@/lib/safeDate';
+import { csvRelatorioObra } from '@/lib/obraRelatorio';
 
 const PrefeituraObraDetail = () => {
   const { slug, id } = useParams<{ slug: string; id: string }>();
@@ -14,6 +15,17 @@ const PrefeituraObraDetail = () => {
   const { data: obras, isLoading, error } = useObras(prefeitura?.id);
   const obra = obras?.find((o) => o.id === id);
   const voltar = `/p/${slug}/obras${params.size ? `?${params.toString()}` : ''}`;
+  const exportar = () => {
+    if (!obra || !prefeitura) return;
+    const url = URL.createObjectURL(new Blob([csvRelatorioObra(obra, prefeitura.nome)], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `relatorio-completo-obra-${obra.id}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
 
   if (lp || isLoading) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (ep || !prefeitura || error || !obra) return (
@@ -35,7 +47,10 @@ const PrefeituraObraDetail = () => {
         </div>
       </header>
       <main className="mx-auto w-full max-w-[1800px] space-y-4 px-4 py-8 sm:px-6 lg:px-8">
-        <p className="text-sm text-muted-foreground">Atualizado em {format(parseSafeDate(obra.updated_at), 'dd/MM/yyyy')}.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">Atualizado em {format(parseSafeDate(obra.updated_at), 'dd/MM/yyyy')}.</p>
+          <Button variant="outline" onClick={exportar}><Download className="mr-2 h-4 w-4" />Exportar obra completa CSV</Button>
+        </div>
         <ObraPublicCard obra={obra} slug={slug} />
       </main>
     </div>

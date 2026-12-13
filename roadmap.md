@@ -1,5 +1,5 @@
 # Tarefas
 
-- [x] Exibir obras públicas em listagem com acesso à página individual.
-- [x] Mostrar itens, dados e medições na página individual, preservando filtros ao voltar.
-- [x] Aplicar mensagem de ausência por período/situação e validar no portal.
+- [x] Permitir anexar PDF da medição e relatório fotográfico ao Google Drive por medição.
+- [x] Mostrar os dois anexos no painel e no detalhe público da obra.
+- [x] Verificar rejeição de acesso sem autenticação e PDF inválido no serviço real, e envio/links com serviço simulado.

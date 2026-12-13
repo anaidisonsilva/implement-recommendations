@@ -2,12 +2,38 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 
 export type Obra = Database['public']['Tables']['obras']['Row'];
 export type ObraInsert = Database['public']['Tables']['obras']['Insert'];
 export type ObraItemInsert = Database['public']['Tables']['obra_itens']['Insert'];
 export type ObraMedicao = Database['public']['Tables']['obra_medicoes']['Row'];
 export type ObraMedicaoInsert = Database['public']['Tables']['obra_medicoes']['Insert'];
+
+export const useUploadMedicaoDrive = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ file, medicaoId, tipo }: { file: File; medicaoId: string; tipo: 'medicao' | 'fotografico' }) => {
+      if (!file.name.toLowerCase().endsWith('.pdf') || file.size === 0 || file.size > 10 * 1024 * 1024) throw new Error('Envie um PDF de até 10 MB.');
+      const form = new FormData();
+      form.append('file', file);
+      form.append('medicaoId', medicaoId);
+      form.append('tipo', tipo);
+      const { data, error } = await supabase.functions.invoke('upload-medicao-drive', { body: form });
+      if (error) {
+        if (error instanceof FunctionsHttpError) {
+          const body = await error.context.json().catch(() => null);
+          throw new Error(body?.error || error.message);
+        }
+        throw error;
+      }
+      if (data?.error) throw new Error(data.error);
+      return data as { url: string };
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['obras'] }); toast.success('PDF enviado ao Google Drive.'); },
+    onError: (e: Error) => toast.error('Erro ao enviar PDF: ' + e.message),
+  });
+};
 
 export const useObras = (prefeituraId?: string) =>
   useQuery({

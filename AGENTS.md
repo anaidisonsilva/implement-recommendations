@@ -1,3 +1,4 @@
 - Emendas uniqueness: (prefeitura_id, numero, numero_proposta, year of data_disponibilizacao) — same emenda can have several propostas and numbers repeat across years.
 - Measurement totals are recalculated by a database trigger after locking the parent work; this serializes concurrent saves. New or changed descriptions must contain at least three trimmed characters; unchanged legacy descriptions remain readable.
 - Public works use a list at /p/:slug/obras and individual details at /p/:slug/obras/:id. Preserve list search parameters in detail and return links so the selected context survives navigation.
+- Measurement PDFs use upload-medicao-drive with authenticated municipality membership checks before Drive access; validate PDF header and size, require public permission before storing links, and conditionally update the slot to avoid concurrent overwrites.

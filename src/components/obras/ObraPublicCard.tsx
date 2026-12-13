@@ -8,6 +8,7 @@ import type { ObraMedicao } from '@/hooks/useObras';
 import { medicoesNumeradas, SITUACAO_OBRA_CLASS, SITUACAO_OBRA_LABEL, SituacaoObra, isObraAtrasada, valorAtualizadoObra } from '@/lib/obras';
 import { parseSafeDate } from '@/lib/safeDate';
 import { cn } from '@/lib/utils';
+import MedicaoAnexos from './MedicaoAnexos';
 
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const dt = (d?: string | null) => (d ? format(parseSafeDate(d), 'dd/MM/yyyy') : '-');
@@ -99,6 +100,7 @@ const ObraPublicCard = ({ obra: o, slug }: { obra: any; slug?: string }) => {
                       <p className="mt-1 whitespace-pre-wrap">{m.descricao || 'Descrição não informada.'}</p>
                     </div>
                     {m.foto_url && <a href={m.foto_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">Ver foto da medição <ExternalLink className="h-3 w-3" /></a>}
+                    <MedicaoAnexos medicao={m} numero={m.numero} />
                   </li>
                 ))}
               </ul>

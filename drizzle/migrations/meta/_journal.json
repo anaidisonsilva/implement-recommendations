@@ -43,6 +43,13 @@
       "when": 1797187049914,
       "tag": "0005_proteger_totais_e_descricao_medicoes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797187401631,
+      "tag": "0006_anexos_pdf_medicoes",
+      "breakpoints": true
     }
   ]
 }

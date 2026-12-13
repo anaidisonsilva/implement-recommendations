@@ -1,0 +1,1 @@
+ALTER TABLE public.obra_medicoes ADD COLUMN medicao_pdf_url text, ADD COLUMN relatorio_fotografico_pdf_url text;

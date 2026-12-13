@@ -11,6 +11,7 @@ import { parseSafeDate } from '@/lib/safeDate';
 import { descricaoMedicaoValida, medicoesNumeradas, resumoMedicoes } from '@/lib/obras';
 import { toast } from 'sonner';
 import { ObraMedicao, useAddMedicao, useDeleteMedicao } from '@/hooks/useObras';
+import MedicaoAnexos from './MedicaoAnexos';
 
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 
@@ -98,6 +99,7 @@ const MedicoesDialog = ({ open, onOpenChange, obraId, obraObjeto, medicoes }: Pr
           </div>
           <div className="sm:col-span-2">
             <Button type="submit" disabled={add.isPending}>Registrar {proxima}ª medição</Button>
+            <p className="mt-2 text-xs text-muted-foreground">Após registrar, anexe o PDF da medição e o relatório fotográfico abaixo.</p>
           </div>
         </form>
 
@@ -117,6 +119,7 @@ const MedicoesDialog = ({ open, onOpenChange, obraId, obraObjeto, medicoes }: Pr
                   <p className="mt-1 whitespace-pre-wrap">{m.descricao || 'Descrição não informada.'}</p>
                 </div>
                 {m.foto_url && <a href={m.foto_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">Ver foto <ExternalLink className="h-3 w-3" /></a>}
+                <MedicaoAnexos medicao={m} numero={m.numero} editar />
               </div>
               <Button variant="ghost" size="icon" aria-label={`Excluir ${m.numero}ª medição`} disabled={del.isPending} onClick={() => del.mutate(m.id)}><Trash2 className="h-4 w-4" /></Button>
             </div>

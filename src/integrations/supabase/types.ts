@@ -472,8 +472,10 @@ export type Database = {
           descricao: string | null
           foto_url: string | null
           id: string
+          medicao_pdf_url: string | null
           obra_id: string
           percentual: number
+          relatorio_fotografico_pdf_url: string | null
           valor_medido: number
         }
         ComputedFields: never
@@ -484,8 +486,10 @@ export type Database = {
           descricao?: string | null
           foto_url?: string | null
           id?: string
+          medicao_pdf_url?: string | null
           obra_id: string
           percentual?: number
+          relatorio_fotografico_pdf_url?: string | null
           valor_medido?: number
         }
         Update: {
@@ -495,8 +499,10 @@ export type Database = {
           descricao?: string | null
           foto_url?: string | null
           id?: string
+          medicao_pdf_url?: string | null
           obra_id?: string
           percentual?: number
+          relatorio_fotografico_pdf_url?: string | null
           valor_medido?: number
         }
         Relationships: [

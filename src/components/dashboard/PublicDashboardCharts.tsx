@@ -12,6 +12,11 @@ interface DashboardStats {
   emendasAprovadas: number;
   emendasEmExecucao: number;
   emendasConcluidas: number;
+  valorPrevisto?: number;
+  valorEmpenhado?: number;
+  valorLiquidado?: number;
+  valorPago?: number;
+  valorRepassado?: number;
 }
 
 interface PublicDashboardChartsProps {
@@ -24,6 +29,15 @@ const formatCurrency = (value: number) => {
     currency: 'BRL',
     notation: 'compact',
     maximumFractionDigits: 1,
+  }).format(value);
+};
+
+const formatCurrencyFull = (value: number) => {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(value);
 };
 
@@ -48,6 +62,16 @@ const PublicDashboardCharts = ({ stats }: PublicDashboardChartsProps) => {
   ];
 
   const PIE_COLORS = ['hsl(155, 60%, 40%)', 'hsl(210, 15%, 88%)'];
+
+  const funnelStages = [
+    { label: 'Previsto', value: stats.valorPrevisto ?? stats.valorTotal },
+    { label: 'Empenhado', value: stats.valorEmpenhado ?? 0 },
+    { label: 'Liquidado', value: stats.valorLiquidado ?? 0 },
+    { label: 'Pago', value: stats.valorPago ?? 0 },
+    { label: 'Repassado', value: stats.valorRepassado ?? 0 },
+  ];
+  const hasFunnel = funnelStages.some((stage) => stage.value > 0);
+  const funnelMax = Math.max(...funnelStages.map((stage) => stage.value), 1);
 
   return (
     <div className="grid gap-6 md:grid-cols-2">
@@ -128,6 +152,35 @@ const PublicDashboardCharts = ({ stats }: PublicDashboardChartsProps) => {
             </div>
           </div>
         </div>
+
+        {hasFunnel && (
+          <div className="mt-5 border-t border-border pt-4">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Estágios da execução
+            </p>
+            <div className="space-y-2.5">
+              {funnelStages.map((stage) => {
+                const width = (stage.value / funnelMax) * 100;
+                return (
+                  <div key={stage.label}>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="text-xs text-muted-foreground">{stage.label}</span>
+                      <span className="text-xs font-semibold tabular-nums text-foreground">
+                        {formatCurrencyFull(stage.value)}
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary transition-all duration-1000 ease-out"
+                        style={{ width: `${stage.value > 0 ? Math.max(width, 2) : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       <div

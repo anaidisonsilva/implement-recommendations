@@ -9,6 +9,7 @@ import { medicoesNumeradas, SITUACAO_OBRA_CLASS, SITUACAO_OBRA_LABEL, SituacaoOb
 import { parseSafeDate } from '@/lib/safeDate';
 import { cn } from '@/lib/utils';
 import MedicaoAnexos from './MedicaoAnexos';
+import ObraExecucaoTable from './ObraExecucaoTable';
 
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const dt = (d?: string | null) => (d ? format(parseSafeDate(d), 'dd/MM/yyyy') : '-');
@@ -79,6 +80,8 @@ const ObraPublicCard = ({ obra: o, slug }: { obra: any; slug?: string }) => {
           )}
 
           {(o.obra_itens ?? []).length === 0 && <p className="text-sm text-muted-foreground">Nenhum item cadastrado para esta obra.</p>}
+
+          <ObraExecucaoTable itens={o.obra_itens ?? []} obraId={o.id} />
 
           <section className="space-y-2">
             <h3 className="text-sm font-semibold">Medições e fotos ({medicoes.length})</h3>

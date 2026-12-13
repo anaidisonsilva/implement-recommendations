@@ -7,8 +7,34 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 export type Obra = Database['public']['Tables']['obras']['Row'];
 export type ObraInsert = Database['public']['Tables']['obras']['Insert'];
 export type ObraItemInsert = Database['public']['Tables']['obra_itens']['Insert'];
+export type ObraItem = Database['public']['Tables']['obra_itens']['Row'];
 export type ObraMedicao = Database['public']['Tables']['obra_medicoes']['Row'];
 export type ObraMedicaoInsert = Database['public']['Tables']['obra_medicoes']['Insert'];
+
+export const useSaveExecucaoItens = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ obraId, itens }: { obraId: string; itens: { id: string; quantidade_executada: number | null; valor_unitario_pago: number | null }[] }) => {
+      const { error } = await supabase.rpc('salvar_execucao_itens', { _obra_id: obraId, _itens: itens });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['obras'] }); toast.success('Execução dos itens salva e publicada.'); },
+    onError: (e: Error) => toast.error('Erro ao salvar execução: ' + e.message),
+  });
+};
+
+export const useAddObraItem = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (item: ObraItemInsert) => {
+      const { data, error } = await supabase.from('obra_itens').insert(item).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['obras'] }),
+    onError: (e: Error) => toast.error('Erro ao cadastrar item: ' + e.message),
+  });
+};
 
 export const useUploadMedicaoDrive = () => {
   const qc = useQueryClient();
@@ -65,10 +91,8 @@ export const useSaveObra = () => {
         obraId = data.id;
       }
       if (itens && obraId) {
-        const { error: de } = await supabase.from('obra_itens').delete().eq('obra_id', obraId);
-        if (de) throw de;
-        const { error: ie } = await supabase.from('obra_itens').insert(itens.map((i) => ({ ...i, obra_id: obraId! })));
-        if (ie) throw new Error('Obra salva, mas os itens não foram gravados: ' + ie.message);
+        const { error } = await supabase.rpc('substituir_itens_obra', { _obra_id: obraId, _itens: itens });
+        if (error) throw new Error('Dados da obra salvos, mas os itens não foram substituídos: ' + error.message);
       }
     },
     onSuccess: () => {

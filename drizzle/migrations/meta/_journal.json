@@ -50,6 +50,20 @@
       "when": 1797187401631,
       "tag": "0006_anexos_pdf_medicoes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797187995649,
+      "tag": "0007_execucao_efetiva_itens_obras",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797188156049,
+      "tag": "0008_substituir_itens_obra_atomicamente",
+      "breakpoints": true
     }
   ]
 }

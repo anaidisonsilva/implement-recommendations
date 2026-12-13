@@ -423,9 +423,12 @@ export type Database = {
           numero_item: number
           obra_id: string
           quantidade: number
+          quantidade_executada: number | null
           unidade: string | null
+          valor_total_pago: number | null
           valor_unitario_contratado: number | null
           valor_unitario_estimado: number
+          valor_unitario_pago: number | null
         }
         ComputedFields: never
         Insert: {
@@ -437,9 +440,12 @@ export type Database = {
           numero_item: number
           obra_id: string
           quantidade?: number
+          quantidade_executada?: number | null
           unidade?: string | null
+          valor_total_pago?: never
           valor_unitario_contratado?: number | null
           valor_unitario_estimado?: number
+          valor_unitario_pago?: number | null
         }
         Update: {
           codigo?: string | null
@@ -450,9 +456,12 @@ export type Database = {
           numero_item?: number
           obra_id?: string
           quantidade?: number
+          quantidade_executada?: number | null
           unidade?: string | null
+          valor_total_pago?: never
           valor_unitario_contratado?: number | null
           valor_unitario_estimado?: number
+          valor_unitario_pago?: number | null
         }
         Relationships: [
           {
@@ -1059,6 +1068,14 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      salvar_execucao_itens: {
+        Args: { _itens: Json; _obra_id: string }
+        Returns: undefined
+      }
+      substituir_itens_obra: {
+        Args: { _itens: Json; _obra_id: string }
+        Returns: undefined
       }
       user_belongs_to_prefeitura: {
         Args: { _prefeitura_id: string; _user_id: string }

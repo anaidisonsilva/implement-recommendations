@@ -9,6 +9,7 @@ import YearFilter from '@/components/dashboard/YearFilter';
 import { useYearParam } from '@/hooks/useYearParam';
 import ObraFormDialog from '@/components/obras/ObraFormDialog';
 import MedicoesDialog from '@/components/obras/MedicoesDialog';
+import ObraExecucaoDialog from '@/components/obras/ObraExecucaoDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
@@ -34,6 +35,8 @@ const PrefeituraObrasAdmin = () => {
   const [formOpen, setFormOpen] = useState(false);
   const [medicoesObra, setMedicoesObra] = useState<any>(null);
   const [toDelete, setToDelete] = useState<Obra | null>(null);
+  const [execucaoId, setExecucaoId] = useState<string | null>(null);
+  const execucaoObra = obras?.find((o) => o.id === execucaoId);
 
   const { data: emendas = [] } = useQuery({
     queryKey: ['emendas', 'prefeitura', prefeitura?.id, 'para-obras'],
@@ -119,6 +122,7 @@ const PrefeituraObrasAdmin = () => {
                 <TableCell className="text-right">{brl(Number(o.valor_pago))}</TableCell>
                 <TableCell><div className="flex items-center gap-2"><Progress value={o.percentual_execucao} className="h-2" /><span className="text-xs">{o.percentual_execucao}%</span></div></TableCell>
                 <TableCell className="whitespace-nowrap text-right">
+                  <Button variant="outline" size="sm" onClick={() => setExecucaoId(o.id)}>Itens executados</Button>
                   <Button variant="ghost" size="icon" aria-label="Medições" onClick={() => setMedicoesObra(o)}><Ruler className="h-4 w-4" /></Button>
                   <Button variant="ghost" size="icon" aria-label="Editar" onClick={() => { setEditing(o); setFormOpen(true); }}><Pencil className="h-4 w-4" /></Button>
                   <Button variant="ghost" size="icon" aria-label="Excluir" onClick={() => setToDelete(o)}><Trash2 className="h-4 w-4" /></Button>
@@ -130,6 +134,7 @@ const PrefeituraObrasAdmin = () => {
       </div>
 
       <ObraFormDialog open={formOpen} onOpenChange={setFormOpen} prefeituraId={prefeitura.id} obra={editing} emendas={emendas} />
+      {execucaoObra && <ObraExecucaoDialog key={execucaoObra.id} obraId={execucaoObra.id} objeto={execucaoObra.objeto} itens={execucaoObra.obra_itens ?? []} onClose={() => setExecucaoId(null)} />}
       {current && (
         <MedicoesDialog open={!!medicoesObra} onOpenChange={(o) => !o && setMedicoesObra(null)}
           obraId={current.id} obraObjeto={current.objeto} medicoes={current.obra_medicoes ?? []} />

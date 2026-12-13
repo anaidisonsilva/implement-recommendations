@@ -1,5 +1,6 @@
 # Tarefas
 
-- [x] Permitir anexar PDF da medição e relatório fotográfico ao Google Drive por medição.
-- [x] Mostrar os dois anexos no painel e no detalhe público da obra.
-- [x] Verificar rejeição de acesso sem autenticação e PDF inválido no serviço real, e envio/links com serviço simulado.
+- [x] Cadastrar quantitativos executados e preços efetivamente pagos por item, inclusive itens manuais.
+- [x] Exibir tabela pesquisável e exportação CSV no detalhe de cada obra.
+- [x] Evidenciar dados ainda não informados e orientação de atualização após conclusão.
+- [x] Testar cálculos, exportação e rejeição de item externo à obra na gravação.

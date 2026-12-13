@@ -8,7 +8,8 @@ import { Badge } from '@/components/ui/badge';
 import { ExternalLink, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { parseSafeDate } from '@/lib/safeDate';
-import { medicoesNumeradas, resumoMedicoes } from '@/lib/obras';
+import { descricaoMedicaoValida, medicoesNumeradas, resumoMedicoes } from '@/lib/obras';
+import { toast } from 'sonner';
 import { ObraMedicao, useAddMedicao, useDeleteMedicao } from '@/hooks/useObras';
 
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -34,6 +35,10 @@ const MedicoesDialog = ({ open, onOpenChange, obraId, obraObjeto, medicoes }: Pr
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!descricaoMedicaoValida(f.descricao)) {
+      toast.error('Descreva o que foi medido com pelo menos 3 caracteres.');
+      return;
+    }
     await add.mutateAsync({
       obra_id: obraId,
       data_medicao: f.data_medicao,

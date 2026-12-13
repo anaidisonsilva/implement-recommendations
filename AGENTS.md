@@ -1,1 +1,2 @@
 - Emendas uniqueness: (prefeitura_id, numero, numero_proposta, year of data_disponibilizacao) — same emenda can have several propostas and numbers repeat across years.
+- Measurement totals are recalculated by a database trigger after locking the parent work; this serializes concurrent saves. New or changed descriptions must contain at least three trimmed characters; unchanged legacy descriptions remain readable.

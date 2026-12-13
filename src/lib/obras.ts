@@ -48,6 +48,9 @@ export type MedicaoObraResumo = {
   created_at: string;
 };
 
+/** Descrição obrigatória sem contar espaços nas extremidades. */
+export const descricaoMedicaoValida = (descricao: string) => descricao.trim().length >= 3;
+
 /**
  * Medições em ordem cronológica, com numeração automática e pago acumulado.
  * O valor informado em cada medição é parcial; o percentual é acumulado.

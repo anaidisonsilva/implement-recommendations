@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { medicoesNumeradas, menuObrasPublicoVisivel, resumoMedicoes } from './obras';
+import { descricaoMedicaoValida, medicoesNumeradas, menuObrasPublicoVisivel, resumoMedicoes } from './obras';
 
 describe('visibilidade do menu público de Obras', () => {
   it('mostra o menu por padrão e oculta somente quando a prefeitura desativa a opção', () => {
@@ -17,6 +17,12 @@ const medicoes = [
 ];
 
 describe('medições da obra', () => {
+  it('exige descrição do que foi medido sem aceitar somente espaços', () => {
+    expect(descricaoMedicaoValida('   ')).toBe(false);
+    expect(descricaoMedicaoValida('\n\t ')).toBe(false);
+    expect(descricaoMedicaoValida(' ab ')).toBe(false);
+    expect(descricaoMedicaoValida(' Fundação executada ')).toBe(true);
+  });
   it('numera em ordem cronológica e acumula os valores parciais', () => {
     const numeradas = medicoesNumeradas(medicoes);
     expect(numeradas.map((m) => m.numero)).toEqual([1, 2, 3]);

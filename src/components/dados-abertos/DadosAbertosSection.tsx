@@ -1,3 +1,4 @@
+import { calcRendimentos } from "@/lib/rendimentos";
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -131,7 +132,7 @@ const DadosAbertosSection = ({ emendas, prefeituraName, lastUpdated }: DadosAber
       valor_total: Number(e.valor) + Number(e.contrapartida || 0),
       valor_repassado: Number(e.valor_repassado || 0),
       valor_executado: Number(e.valor_executado),
-      valor_empenhado: Number(e.valor_empenhado || 0),
+      valor_empenhado: calcRendimentos(e).valorEmpenhado,
       valor_liquidado: Number(e.valor_liquidado || 0),
       valor_pago: Number(e.valor_pago || 0),
       percentual_execucao:

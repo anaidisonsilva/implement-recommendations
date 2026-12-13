@@ -1,3 +1,4 @@
+import { calcRendimentos } from "@/lib/rendimentos";
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -113,7 +114,7 @@ const PublicExportDialog = ({ emendas, title = 'Exportar Relatório', prefeitura
     'Valor Repassado': Number(e.valor_repassado || 0),
     'Contrapartida': Number(e.contrapartida || 0),
     'Valor Total': Number(e.valor) + Number(e.contrapartida || 0),
-    'Valor Empenhado': Number(e.valor_empenhado || 0),
+    'Valor Empenhado': calcRendimentos(e).valorEmpenhado,
     'Valor Liquidado': Number(e.valor_liquidado || 0),
     'Valor Pago': Number(e.valor_pago || 0),
     'Valor Executado': Number(e.valor_executado),
@@ -168,7 +169,7 @@ const PublicExportDialog = ({ emendas, title = 'Exportar Relatório', prefeitura
         valor_repassado: Number(e.valor_repassado || 0),
         contrapartida: Number(e.contrapartida || 0),
         valor_total: Number(e.valor) + Number(e.contrapartida || 0),
-        valor_empenhado: Number(e.valor_empenhado || 0),
+        valor_empenhado: calcRendimentos(e).valorEmpenhado,
         valor_liquidado: Number(e.valor_liquidado || 0),
         valor_pago: Number(e.valor_pago || 0),
         valor_executado: Number(e.valor_executado),
@@ -216,7 +217,7 @@ const PublicExportDialog = ({ emendas, title = 'Exportar Relatório', prefeitura
           Number(e.valor_repassado || 0),
           valorContra,
           valorConc + valorContra,
-          Number(e.valor_empenhado || 0),
+          calcRendimentos(e).valorEmpenhado,
           Number(e.valor_liquidado || 0),
           Number(e.valor_pago || 0),
           e.valor_executado,
@@ -456,7 +457,7 @@ const PublicExportDialog = ({ emendas, title = 'Exportar Relatório', prefeitura
           <td class="text-right">${formatCurrency(valorContra)}</td>
           <td class="text-right">${formatCurrency(valorTot)}</td>
           <td class="text-right">${formatCurrency(Number(e.valor_repassado || 0))}</td>
-          <td class="text-right">${formatCurrency(Number(e.valor_empenhado || 0))}</td>
+          <td class="text-right">${formatCurrency(calcRendimentos(e).valorEmpenhado)}</td>
           <td class="text-right">${formatCurrency(Number(e.valor_liquidado || 0))}</td>
           <td class="text-right">${formatCurrency(Number(e.valor_pago || 0))}</td>
           <td class="text-right">${formatCurrency(valorExec)}</td>

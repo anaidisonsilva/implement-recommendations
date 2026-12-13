@@ -144,7 +144,7 @@ function generateCSV(emendas: Emenda[]): string {
       escapeCSV(Number(e.valor_repassado || 0).toFixed(2)),
       escapeCSV(valorContra.toFixed(2)),
       escapeCSV(valorTotal.toFixed(2)),
-      escapeCSV(Number(e.valor_empenhado || 0).toFixed(2)),
+      escapeCSV(empenhadoTotal(e).toFixed(2)),
       escapeCSV(Number(e.valor_liquidado || 0).toFixed(2)),
       escapeCSV(Number(e.valor_pago || 0).toFixed(2)),
       escapeCSV(Number(e.valor_executado).toFixed(2)),
@@ -191,7 +191,7 @@ function generateHTML(emendas: Emenda[], prefeitura: Prefeitura | null): string 
       <td style="max-width:80px;overflow:hidden;text-overflow:ellipsis;">${e.grupo_natureza_despesa}</td>
       <td class="text-right">${formatCurrency(valorConc)}</td>
       <td class="text-right">${formatCurrency(Number(e.valor_repassado || 0))}</td>
-      <td class="text-right">${formatCurrency(Number(e.valor_empenhado || 0))}</td>
+      <td class="text-right">${formatCurrency(empenhadoTotal(e))}</td>
       <td class="text-right">${formatCurrency(Number(e.valor_liquidado || 0))}</td>
       <td class="text-right">${formatCurrency(Number(e.valor_pago || 0))}</td>
       <td class="text-right">${formatCurrency(Number(e.valor_executado))}</td>
@@ -541,3 +541,14 @@ Deno.serve(async (req) => {
     });
   }
 });
+
+function empenhadoTotal(e: any): number {
+  const valor = Number(e.valor || 0);
+  const contrapartida = Number(e.contrapartida || 0);
+  const base = e.especial ? (Number(e.valor_repassado || 0) || valor) : valor + contrapartida;
+  const exec = Math.max(Number(e.valor_pago || 0), Number(e.valor_executado || 0));
+  const emp = Number(e.valor_empenhado || 0);
+  if (base > 0 && exec > base) return exec;
+  if (!e.especial && emp > 0 && emp < base) return Math.min(emp + contrapartida, base);
+  return emp;
+}

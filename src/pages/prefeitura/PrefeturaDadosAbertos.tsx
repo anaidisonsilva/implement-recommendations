@@ -1,3 +1,4 @@
+import { calcRendimentos } from "@/lib/rendimentos";
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import PortalBreadcrumb from '@/components/prefeitura/PortalBreadcrumb';
 import { useQuery } from '@tanstack/react-query';
@@ -60,7 +61,7 @@ const PrefeturaDadosAbertos = () => {
     valor: Number(e.valor),
     valor_executado: Number(e.valor_executado),
     valor_repassado: Number(e.valor_repassado),
-    valor_empenhado: Number((e as any).valor_empenhado || 0),
+    valor_empenhado: calcRendimentos(e).valorEmpenhado,
     valor_liquidado: Number((e as any).valor_liquidado || 0),
     valor_pago: Number((e as any).valor_pago || 0),
     contrapartida: e.contrapartida ? Number(e.contrapartida) : null,

@@ -1,3 +1,4 @@
+import { calcRendimentos } from "@/lib/rendimentos";
 import { useState, useMemo, useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useYearParam } from '@/hooks/useYearParam';
@@ -167,7 +168,7 @@ const PrefeituraPortal = () => {
       valorTotal: emendasComValor.reduce((acc, e) => acc + Number(e.valor) + Number(e.contrapartida || 0), 0),
       executado: emendasComValor.reduce((acc, e) => acc + Number(e.valor_executado), 0),
       valorPrevisto: emendasComValor.reduce((acc, e) => acc + Number(e.valor) + Number(e.contrapartida || 0), 0),
-      valorEmpenhado: emendasComValor.reduce((acc, e) => acc + Number(e.valor_empenhado || 0), 0),
+      valorEmpenhado: emendasComValor.reduce((acc, e) => acc + calcRendimentos(e).valorEmpenhado, 0),
       valorLiquidado: emendasComValor.reduce((acc, e) => acc + Number(e.valor_liquidado || 0), 0),
       valorPago: emendasComValor.reduce((acc, e) => acc + Number(e.valor_pago || 0), 0),
       valorRepassado: emendasComValor.reduce((acc, e) => acc + Number(e.valor_repassado || 0), 0),

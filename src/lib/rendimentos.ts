@@ -10,6 +10,10 @@ export function calcRendimentos(e: any) {
   return {
     rendimentos,
     valorTotal: base + rendimentos,
-    valorEmpenhado: rendimentos > 0 ? base + rendimentos : empRaw,
+    valorEmpenhado: rendimentos > 0
+      ? base + rendimentos
+      : !e.especial && empRaw > 0 && empRaw < base
+        ? Math.min(empRaw + contrapartida, base)
+        : empRaw,
   };
 }

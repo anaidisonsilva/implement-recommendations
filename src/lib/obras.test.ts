@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { menuObrasPublicoVisivel } from './obras';
+import { medicoesNumeradas, menuObrasPublicoVisivel, resumoMedicoes } from './obras';
 
 describe('visibilidade do menu público de Obras', () => {
   it('mostra o menu por padrão e oculta somente quando a prefeitura desativa a opção', () => {
@@ -7,5 +7,25 @@ describe('visibilidade do menu público de Obras', () => {
     expect(menuObrasPublicoVisivel({ mostrar_obras_publico: null })).toBe(true);
     expect(menuObrasPublicoVisivel({})).toBe(true);
     expect(menuObrasPublicoVisivel({ mostrar_obras_publico: false })).toBe(false);
+  });
+});
+
+const medicoes = [
+  { id: '2', data_medicao: '2026-02-10', percentual: 40, valor_medido: 3000, created_at: '2026-02-10T12:00:00Z' },
+  { id: '1', data_medicao: '2026-01-10', percentual: 20, valor_medido: 2000, created_at: '2026-01-10T12:00:00Z' },
+  { id: '3', data_medicao: '2026-03-10', percentual: 65, valor_medido: 1500.5, created_at: '2026-03-10T12:00:00Z' },
+];
+
+describe('medições da obra', () => {
+  it('numera em ordem cronológica e acumula os valores parciais', () => {
+    const numeradas = medicoesNumeradas(medicoes);
+    expect(numeradas.map((m) => m.numero)).toEqual([1, 2, 3]);
+    expect(numeradas.map((m) => m.valor_acumulado)).toEqual([2000, 5000, 6500.5]);
+  });
+
+  it('soma todas as medições no valor pago e usa o percentual da mais recente', () => {
+    expect(resumoMedicoes(medicoes)).toEqual({ valor_pago: 6500.5, percentual_execucao: 65 });
+    expect(resumoMedicoes(medicoes.slice(0, 2))).toEqual({ valor_pago: 5000, percentual_execucao: 40 });
+    expect(resumoMedicoes([])).toEqual({ valor_pago: 0, percentual_execucao: 0 });
   });
 });

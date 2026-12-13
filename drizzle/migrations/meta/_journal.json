@@ -29,6 +29,13 @@
       "when": 1797185732614,
       "tag": "0003_configurar_visibilidade_publica_obras",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797186781872,
+      "tag": "0004_atualizar_obras_por_medicoes",
+      "breakpoints": true
     }
   ]
 }

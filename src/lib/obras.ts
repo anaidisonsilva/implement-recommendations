@@ -39,3 +39,35 @@ export const anoObra = (o: { data_inicio?: string | null; created_at: string }) 
 /** O menu público de Obras fica visível por padrão e só é ocultado pela opção da prefeitura. */
 export const menuObrasPublicoVisivel = (prefeitura: { mostrar_obras_publico?: boolean | null }) =>
   prefeitura.mostrar_obras_publico !== false;
+
+export type MedicaoObraResumo = {
+  id: string;
+  data_medicao: string;
+  percentual: number;
+  valor_medido: number | string;
+  created_at: string;
+};
+
+/**
+ * Medições em ordem cronológica, com numeração automática e pago acumulado.
+ * O valor informado em cada medição é parcial; o percentual é acumulado.
+ */
+export const medicoesNumeradas = <T extends MedicaoObraResumo>(medicoes: T[]) => {
+  let valorAcumulado = 0;
+  return [...medicoes]
+    .sort((a, b) => a.data_medicao.localeCompare(b.data_medicao) || a.created_at.localeCompare(b.created_at))
+    .map((medicao, index) => {
+      valorAcumulado += Number(medicao.valor_medido || 0);
+      return { ...medicao, numero: index + 1, valor_acumulado: valorAcumulado };
+    });
+};
+
+/** Totais da obra: soma das medições parciais e percentual da mais recente. */
+export const resumoMedicoes = (medicoes: MedicaoObraResumo[]) => {
+  const ordenadas = medicoesNumeradas(medicoes);
+  const ultima = ordenadas.at(-1);
+  return {
+    valor_pago: ultima?.valor_acumulado ?? 0,
+    percentual_execucao: ultima?.percentual ?? 0,
+  };
+};

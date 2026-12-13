@@ -75,8 +75,7 @@ export const useAddMedicao = () => {
       const { data: u } = await supabase.auth.getUser();
       const { error } = await supabase.from('obra_medicoes').insert({ ...values, created_by: u.user?.id });
       if (error) throw error;
-      // mantém o percentual da obra igual ao da última medição
-      await supabase.from('obras').update({ percentual_execucao: values.percentual }).eq('id', values.obra_id);
+      // O gatilho do banco soma as medições no valor pago e aplica o percentual mais recente.
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['obras'] });
@@ -93,6 +92,10 @@ export const useDeleteMedicao = () => {
       const { error } = await supabase.from('obra_medicoes').delete().eq('id', id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['obras'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['obras'] });
+      toast.success('Medição excluída e totais da obra atualizados');
+    },
+    onError: (e: Error) => toast.error('Erro ao excluir medição: ' + e.message),
   });
 };

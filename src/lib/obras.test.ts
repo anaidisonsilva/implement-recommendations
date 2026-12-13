@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { descricaoMedicaoValida, medicoesNumeradas, menuObrasPublicoVisivel, resumoMedicoes } from './obras';
+import { descricaoMedicaoValida, medicoesNumeradas, menuObrasPublicoVisivel, resumoMedicoes, periodoObras } from './obras';
+
+describe('período público de obras', () => {
+  const hoje = new Date(2026, 5, 19);
+  it('usa o ano selecionado completo em anos anteriores', () => {
+    expect(periodoObras('2025', [], hoje)).toBe('janeiro de 2025 a dezembro de 2025');
+  });
+  it('encerra o período no mês corrente para o ano atual', () => {
+    expect(periodoObras('2026', [], hoje)).toBe('janeiro de 2026 a junho de 2026');
+  });
+  it('usa o período dos registros quando selecionados todos os anos', () => {
+    expect(periodoObras('todos', [{ created_at: '2022-01-01' }], hoje)).toBe('janeiro de 2022 a junho de 2026');
+  });
+});
 
 describe('visibilidade do menu público de Obras', () => {
   it('mostra o menu por padrão e oculta somente quando a prefeitura desativa a opção', () => {

@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Progress } from '@/components/ui/progress';
-import { ChevronDown, ExternalLink, MapPin } from 'lucide-react';
+import { ExternalLink, MapPin } from 'lucide-react';
 import { formatDocumentoFornecedor } from '@/lib/documento';
 import type { ObraMedicao } from '@/hooks/useObras';
 import { medicoesNumeradas, SITUACAO_OBRA_CLASS, SITUACAO_OBRA_LABEL, SituacaoObra, isObraAtrasada, valorAtualizadoObra } from '@/lib/obras';
@@ -36,14 +34,7 @@ const ObraPublicCard = ({ obra: o, slug }: { obra: any; slug?: string }) => {
         <div><p className="text-muted-foreground">Valor pago</p><p className="font-semibold">{brl(Number(o.valor_pago))}</p></div>
       </div>
 
-      <Collapsible className="mt-4">
-        <CollapsibleTrigger asChild>
-          <Button variant="outline" size="sm" className="group w-full justify-between">
-            Detalhes, itens e medições
-            <ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" />
-          </Button>
-        </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-4 pt-4">
+      <div className="mt-6 space-y-6">
           {o.descricao && <p className="text-sm">{o.descricao}</p>}
           {o.situacao === 'paralisada' && o.motivo_paralisacao && (
             <p className="rounded-md bg-destructive/10 p-2 text-sm text-destructive"><strong>Motivo da paralisação:</strong> {o.motivo_paralisacao}</p>
@@ -63,8 +54,8 @@ const ObraPublicCard = ({ obra: o, slug }: { obra: any; slug?: string }) => {
           {o.emenda_id && <Link to={`/p/${slug}/emenda/${o.emenda_id}`} className="text-sm text-primary hover:underline">Ver emenda vinculada</Link>}
 
           {(o.obra_itens ?? []).length > 0 && (
-            <details className="text-sm">
-              <summary className="cursor-pointer font-medium">Itens da obra ({o.obra_itens.length})</summary>
+            <section className="text-sm">
+              <h3 className="font-semibold">Itens da obra ({o.obra_itens.length})</h3>
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead><tr className="border-b border-border text-left text-muted-foreground">
@@ -83,8 +74,10 @@ const ObraPublicCard = ({ obra: o, slug }: { obra: any; slug?: string }) => {
                   </tbody>
                 </table>
               </div>
-            </details>
+            </section>
           )}
+
+          {(o.obra_itens ?? []).length === 0 && <p className="text-sm text-muted-foreground">Nenhum item cadastrado para esta obra.</p>}
 
           <section className="space-y-2">
             <h3 className="text-sm font-semibold">Medições e fotos ({medicoes.length})</h3>
@@ -111,8 +104,7 @@ const ObraPublicCard = ({ obra: o, slug }: { obra: any; slug?: string }) => {
               </ul>
             )}
           </section>
-        </CollapsibleContent>
-      </Collapsible>
+      </div>
     </article>
   );
 };

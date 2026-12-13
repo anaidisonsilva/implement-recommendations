@@ -2,12 +2,11 @@ import { useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { usePrefeituraBySlug } from '@/hooks/usePrefeituras';
 import { useObras } from '@/hooks/useObras';
-import { SITUACAO_OBRA_LABEL, SituacaoObra, isObraAtrasada, valorAtualizadoObra, anoObra } from '@/lib/obras';
+import { SITUACAO_OBRA_LABEL, SituacaoObra, isObraAtrasada, valorAtualizadoObra, anoObra, periodoObras, SITUACAO_OBRA_CLASS } from '@/lib/obras';
 import YearFilter from '@/components/dashboard/YearFilter';
 import { useYearParam } from '@/hooks/useYearParam';
 import { parseSafeDate } from '@/lib/safeDate';
 import { formatDocumentoFornecedor } from '@/lib/documento';
-import ObraPublicCard from '@/components/obras/ObraPublicCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -23,7 +22,7 @@ const PrefeituraObras = () => {
   const situacao = params.get('situacao') ?? 'todas';
   const busca = params.get('q') ?? '';
   const { data: prefeitura, isLoading: lp, error: ep } = usePrefeituraBySlug(slug ?? '');
-  const { data: obras, isLoading, error } = useObras(prefeitura?.id);
+  const { data: obras, isLoading, error, dataUpdatedAt } = useObras(prefeitura?.id);
   const { selectedYear: anoParam, setSelectedYear } = useYearParam();
   const ano = anoParam || String(new Date().getFullYear());
   const obrasAno = useMemo(() => (obras ?? []).filter((o) => ano === 'todos' || anoObra(o) === Number(ano)), [obras, ano]);
@@ -69,6 +68,11 @@ const PrefeituraObras = () => {
     <div className="flex min-h-screen flex-col items-center justify-center"><Building2 className="h-16 w-16 text-muted-foreground" />
       <h1 className="mt-4 text-2xl font-bold">Prefeitura não encontrada</h1><Button asChild className="mt-6"><Link to="/">Voltar</Link></Button></div>
   );
+
+  const periodo = periodoObras(ano, obras ?? []);
+  const tipoAusente = situacao === 'paralisada' ? 'obras paralisadas' : situacao === 'atrasadas' ? 'obras atrasadas' : situacao === 'todas' ? 'obras' : `obras com situação “${SITUACAO_OBRA_LABEL[situacao as SituacaoObra]}”`;
+  const ultimaAtualizacao = (obras ?? []).reduce((max, o) => Math.max(max, new Date(o.updated_at).getTime()), 0) || dataUpdatedAt;
+  const mensagemVazia = busca.trim() ? 'Nenhuma obra encontrada para a busca informada.' : `Não houve ocorrência de ${tipoAusente} no período de ${periodo}.`;
 
   const cards = [
     ['Total de obras', stats.total], ['Em andamento', stats.andamento], ['Paralisadas', stats.paralisadas],
@@ -123,11 +127,25 @@ const PrefeituraObras = () => {
           : filtered.length === 0 ? (
             <div className="rounded-lg border border-border bg-card py-16 text-center">
               <HardHat className="mx-auto h-12 w-12 text-muted-foreground" />
-              <p className="mt-3 text-muted-foreground">Nenhuma obra encontrada para os filtros selecionados.</p>
+              <p className="mt-3 text-muted-foreground">{mensagemVazia}</p>
+              {ultimaAtualizacao > 0 && <p className="mt-2 text-sm text-muted-foreground">Atualizado em {dt(new Date(ultimaAtualizacao).toISOString())}.</p>}
             </div>
           ) : (
-            <div className="grid items-start gap-4 lg:grid-cols-2">
-              {filtered.map((obra) => <ObraPublicCard key={obra.id} obra={obra} slug={slug} />)}
+            <div className="overflow-x-auto rounded-lg border border-border bg-card">
+              <table className="w-full text-left text-sm">
+                <caption className="p-4 text-left font-semibold">Obras Públicas — {filtered.length} registro(s)</caption>
+                <thead className="border-b border-border bg-muted/40 text-muted-foreground"><tr>
+                  <th className="p-4">Obra / Localização</th><th className="p-4">Situação</th><th className="p-4 text-right">Valor atualizado</th><th className="p-4 text-right">Valor pago</th><th className="p-4">Execução física</th><th className="p-4">Detalhes</th>
+                </tr></thead>
+                <tbody>{filtered.map((obra) => (
+                  <tr key={obra.id} className="border-b border-border last:border-0">
+                    <td className="p-4"><Link className="font-semibold text-primary hover:underline" to={`/p/${slug}/obras/${obra.id}?${params.toString()}`}>{obra.objeto}</Link><p className="mt-1 text-muted-foreground">{obra.localizacao || 'Localização não informada'}</p></td>
+                    <td className="p-4"><span className={`inline-block rounded-full px-2 py-1 text-xs ${SITUACAO_OBRA_CLASS[obra.situacao]}`}>{SITUACAO_OBRA_LABEL[obra.situacao]}</span>{isObraAtrasada(obra) && <p className="mt-1 text-xs text-destructive">Atrasada</p>}</td>
+                    <td className="whitespace-nowrap p-4 text-right">{brl(valorAtualizadoObra(obra))}</td><td className="whitespace-nowrap p-4 text-right">{brl(Number(obra.valor_pago))}</td><td className="p-4">{obra.percentual_execucao}%</td>
+                    <td className="p-4"><Button asChild variant="outline" size="sm"><Link aria-label={`Ver obra: ${obra.objeto}`} to={`/p/${slug}/obras/${obra.id}?${params.toString()}`}>Ver obra</Link></Button></td>
+                  </tr>
+                ))}</tbody>
+              </table>
             </div>
           )}
       </main>

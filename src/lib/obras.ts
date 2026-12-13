@@ -36,6 +36,15 @@ export const isObraAtrasada = (
 export const anoObra = (o: { data_inicio?: string | null; created_at: string }) =>
   Number(String(o.data_inicio || o.created_at).substring(0, 4));
 
+/** Período do filtro: anos passados completos; ano corrente até o mês atual. */
+export const periodoObras = (ano: string, obras: { data_inicio?: string | null; created_at: string }[], hoje = new Date()) => {
+  const atual = hoje.getFullYear();
+  const inicio = ano === 'todos' ? Math.min(atual, ...obras.map(anoObra)) : Number(ano);
+  const fim = ano === 'todos' ? Math.max(atual, ...obras.map(anoObra)) : Number(ano);
+  const mes = fim === atual ? hoje.toLocaleString('pt-BR', { month: 'long' }) : 'dezembro';
+  return `janeiro de ${inicio} a ${mes} de ${fim}`;
+};
+
 /** O menu público de Obras fica visível por padrão e só é ocultado pela opção da prefeitura. */
 export const menuObrasPublicoVisivel = (prefeitura: { mostrar_obras_publico?: boolean | null }) =>
   prefeitura.mostrar_obras_publico !== false;

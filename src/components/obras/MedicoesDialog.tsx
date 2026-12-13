@@ -10,8 +10,12 @@ import { format } from 'date-fns';
 import { parseSafeDate } from '@/lib/safeDate';
 import { descricaoMedicaoValida, medicoesNumeradas, resumoMedicoes } from '@/lib/obras';
 import { toast } from 'sonner';
-import { ObraMedicao, useAddMedicao, useDeleteMedicao } from '@/hooks/useObras';
+import { ObraMedicao, ObraItem, useAddMedicao, useDeleteMedicao } from '@/hooks/useObras';
 import MedicaoAnexos from './MedicaoAnexos';
+import MedicaoItensForm, { type DraftMedicao } from './MedicaoItensForm';
+import MedicaoItensEditor from './MedicaoItensEditor';
+import MedicaoItensTable from './MedicaoItensTable';
+import { itensDoFormulario, totalMedicaoItens, type ItemMedicao } from '@/lib/medicaoItens';
 
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 
@@ -20,15 +24,19 @@ interface Props {
   onOpenChange: (o: boolean) => void;
   obraId: string;
   obraObjeto: string;
-  medicoes: ObraMedicao[];
+  medicoes: (ObraMedicao & { obra_medicao_itens?: ItemMedicao[] })[];
+  itens: ObraItem[];
 }
 
-const estadoInicial = { data_medicao: '', percentual: '', valor_medido: '', descricao: '', foto_url: '' };
+const estadoInicial = { data_medicao: '', percentual: '', descricao: '', foto_url: '' };
 
-const MedicoesDialog = ({ open, onOpenChange, obraId, obraObjeto, medicoes }: Props) => {
+const MedicoesDialog = ({ open, onOpenChange, obraId, obraObjeto, medicoes, itens }: Props) => {
   const add = useAddMedicao();
   const del = useDeleteMedicao();
   const [f, setF] = useState(estadoInicial);
+  const [draft, setDraft] = useState<DraftMedicao>({});
+  let total = 0;
+  try { total = totalMedicaoItens(itensDoFormulario(draft)); } catch { /* show validation on submit */ }
   const numeradas = medicoesNumeradas(medicoes);
   const sorted = [...numeradas].reverse();
   const resumo = resumoMedicoes(medicoes);
@@ -40,15 +48,18 @@ const MedicoesDialog = ({ open, onOpenChange, obraId, obraObjeto, medicoes }: Pr
       toast.error('Descreva o que foi medido com pelo menos 3 caracteres.');
       return;
     }
-    await add.mutateAsync({
+    let parsed;
+    try { parsed = itensDoFormulario(draft); if (!parsed.length) throw new Error('Informe ao menos um item pago nesta medição.'); } catch(e) { toast.error((e as Error).message); return; }
+    try { await add.mutateAsync({
       obra_id: obraId,
       data_medicao: f.data_medicao,
       percentual: Math.min(100, Math.max(0, Math.round(Number(f.percentual || 0)))),
-      valor_medido: Number((f.valor_medido || '0').replace(',', '.')),
+      itens: parsed,
       descricao: f.descricao.trim(),
       foto_url: f.foto_url || null,
-    });
+    }); } catch { return; }
     setF(estadoInicial);
+    setDraft({});
   };
 
   return (
@@ -76,9 +87,9 @@ const MedicoesDialog = ({ open, onOpenChange, obraId, obraObjeto, medicoes }: Pr
             <Input id="med-pct" type="number" min={0} max={100} required value={f.percentual} onChange={(e) => setF({ ...f, percentual: e.target.value })} />
           </div>
           <div className="space-y-1">
-            <Label htmlFor="med-valor">Valor desta medição (R$) *</Label>
-            <Input id="med-valor" type="number" min={0.01} step="0.01" required value={f.valor_medido} onChange={(e) => setF({ ...f, valor_medido: e.target.value })} />
-            <p className="text-xs text-muted-foreground">Informe apenas o valor deste período. O sistema soma com as anteriores.</p>
+            <Label htmlFor="med-valor">Valor desta medição (R$)</Label>
+            <Input id="med-valor" readOnly value={total.toFixed(2)} />
+            <p className="text-xs text-muted-foreground">Calculado pela soma dos itens pagos abaixo.</p>
           </div>
           <div className="space-y-1">
             <Label htmlFor="med-foto">Link da foto</Label>
@@ -96,6 +107,9 @@ const MedicoesDialog = ({ open, onOpenChange, obraId, obraObjeto, medicoes }: Pr
               onChange={(e) => setF({ ...f, descricao: e.target.value })}
             />
             <p className="text-xs text-muted-foreground">Descreva os serviços, etapas e quantitativos executados. Este texto aparecerá no portal público.</p>
+          </div>
+          <div className="sm:col-span-2">
+            <MedicaoItensForm itens={itens} draft={draft} onChange={setDraft} disabled={add.isPending} />
           </div>
           <div className="sm:col-span-2">
             <Button type="submit" disabled={add.isPending}>Registrar {proxima}ª medição</Button>
@@ -120,6 +134,8 @@ const MedicoesDialog = ({ open, onOpenChange, obraId, obraObjeto, medicoes }: Pr
                 </div>
                 {m.foto_url && <a href={m.foto_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">Ver foto <ExternalLink className="h-3 w-3" /></a>}
                 <MedicaoAnexos medicao={m} numero={m.numero} editar />
+                <MedicaoItensTable itens={itens} linhas={m.obra_medicao_itens ?? []} />
+                <MedicaoItensEditor key={`${m.id}-${JSON.stringify(m.obra_medicao_itens)}`} obraId={obraId} medicaoId={m.id} itens={itens} linhas={m.obra_medicao_itens ?? []} />
               </div>
               <Button variant="ghost" size="icon" aria-label={`Excluir ${m.numero}ª medição`} disabled={del.isPending} onClick={() => del.mutate(m.id)}><Trash2 className="h-4 w-4" /></Button>
             </div>

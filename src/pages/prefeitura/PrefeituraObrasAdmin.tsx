@@ -137,7 +137,7 @@ const PrefeituraObrasAdmin = () => {
       {execucaoObra && <ObraExecucaoDialog key={execucaoObra.id} obraId={execucaoObra.id} objeto={execucaoObra.objeto} itens={execucaoObra.obra_itens ?? []} onClose={() => setExecucaoId(null)} />}
       {current && (
         <MedicoesDialog open={!!medicoesObra} onOpenChange={(o) => !o && setMedicoesObra(null)}
-          obraId={current.id} obraObjeto={current.objeto} medicoes={current.obra_medicoes ?? []} />
+          obraId={current.id} obraObjeto={current.objeto} medicoes={current.obra_medicoes ?? []} itens={current.obra_itens ?? []} />
       )}
       <AlertDialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>

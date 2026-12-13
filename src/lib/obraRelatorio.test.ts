@@ -42,4 +42,9 @@ describe('relatório completo da obra', () => {
     expect(csv).toContain('Nenhuma medição publicada.');
     expect(csv).toContain('Conclusão";"Não informado');
   });
+  it('inclui quantidade, preço e total de cada item em cada medição no relatório completo', () => {
+    const csv = csvRelatorioObra({ ...obra, obra_medicoes: [{ ...obra.obra_medicoes[0], obra_medicao_itens: [{ item_id: 'item-1', quantidade: 3, preco_pago: 100, total_pago: 300 }] }] }, 'Prefeitura de teste');
+    expect(csv).toContain('ITENS PAGOS POR MEDIÇÃO');
+    expect(csv).toContain('"1ª medição";"1";"Piso executado";"m²";"3";"100";"300"');
+  });
 });

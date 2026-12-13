@@ -11,7 +11,7 @@ const ObraExecucaoTable = ({ itens }: { itens: ObraItem[] }) => {
   const filtered = useMemo(() => [...itens].sort((a, b) => a.numero_item - b.numero_item).filter((i) => `${i.numero_item} ${i.descricao} ${i.unidade || ''}`.toLowerCase().includes(q.toLowerCase())), [itens, q]);
   return <section className="space-y-3 rounded-lg border border-border p-4">
     <h3 className="font-semibold">Quantitativos executados e preços efetivamente pagos</h3>
-    <p className="text-sm text-muted-foreground">Dados acumulados por item, informados pela prefeitura. Valores contratados não representam execução ou pagamento efetivo.</p>
+    <p className="text-sm text-muted-foreground">Quantidades e totais somados dos itens pagos em cada medição. O preço unitário é a média ponderada quando houver variação. Itens sem detalhamento mantêm os dados manuais, quando informados. Valores contratados não representam pagamento.</p>
     <div className="flex flex-wrap gap-2">
       <Input aria-label="Buscar item executado" placeholder="Buscar item, descrição ou unidade" className="max-w-md" value={q} onChange={(e) => setParams((prev) => { const next = new URLSearchParams(prev); if (e.target.value) next.set('item', e.target.value); else next.delete('item'); return next; }, { replace: true })} />
     </div>

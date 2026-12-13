@@ -473,6 +473,49 @@ export type Database = {
           },
         ]
       }
+      obra_medicao_itens: {
+        Row: {
+          id: string
+          item_id: string
+          medicao_id: string
+          preco_pago: number
+          quantidade: number
+          total_pago: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          item_id: string
+          medicao_id: string
+          preco_pago: number
+          quantidade: number
+          total_pago?: never
+        }
+        Update: {
+          id?: string
+          item_id?: string
+          medicao_id?: string
+          preco_pago?: number
+          quantidade?: number
+          total_pago?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_medicao_itens_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "obra_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obra_medicao_itens_medicao_id_fkey"
+            columns: ["medicao_id"]
+            isOneToOne: false
+            referencedRelation: "obra_medicoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_medicoes: {
         Row: {
           created_at: string
@@ -1076,6 +1119,18 @@ export type Database = {
       salvar_execucao_itens: {
         Args: { _itens: Json; _obra_id: string }
         Returns: undefined
+      }
+      salvar_medicao_itens: {
+        Args: {
+          _data: string
+          _descricao: string
+          _foto: string
+          _itens: Json
+          _medicao_id: string
+          _obra_id: string
+          _percentual: number
+        }
+        Returns: string
       }
       substituir_itens_obra: {
         Args: { _itens: Json; _obra_id: string }

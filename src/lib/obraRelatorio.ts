@@ -3,10 +3,11 @@ import type { Obra, ObraItem, ObraMedicao } from '@/hooks/useObras';
 import { formatDocumentoFornecedor } from './documento';
 import { medicoesNumeradas, SITUACAO_OBRA_LABEL, valorAtualizadoObra } from './obras';
 import { parseSafeDate } from './safeDate';
+import type { MedicaoComItens } from './medicaoItens';
 
 export type ObraRelatorio = Obra & {
   obra_itens: ObraItem[];
-  obra_medicoes: ObraMedicao[];
+  obra_medicoes: (ObraMedicao & MedicaoComItens)[];
   emendas?: { numero: string | null; nome_parlamentar: string | null; esfera: string | null } | null;
 };
 
@@ -50,6 +51,12 @@ export const csvRelatorioObra = (o: ObraRelatorio, prefeitura: string) => {
       m.foto_url, m.medicao_pdf_url, m.relatorio_fotografico_pdf_url,
     ]),
     ...(!o.obra_medicoes.length ? [['Nenhuma medição publicada.']] : []),
+    [], ['ITENS PAGOS POR MEDIÇÃO'], ['Medição', 'Item', 'Descrição', 'Unidade', 'Quantidade neste período', 'Preço unitário pago (R$)', 'Total pago (R$)'],
+    ...medicoesNumeradas(o.obra_medicoes).flatMap((m) => (m.obra_medicao_itens ?? []).map((l) => {
+      const i = o.obra_itens.find((i) => i.id === l.item_id);
+      return [`${m.numero}ª medição`, i?.numero_item, i?.descricao, i?.unidade, numero(l.quantidade), numero(l.preco_pago), numero(l.total_pago)];
+    })),
+    ...(o.obra_medicoes.some((m) => !m.obra_medicao_itens?.length) ? [['Há medições sem detalhamento dos itens; os totais calculados incluem somente os itens detalhados.']] : []),
     [], ['Observação', 'Campos não informados não representam execução ou pagamento zero. Os anexos são disponibilizados por links.'],
   ];
   return '\ufeff' + rows.map((r) => r.map(cell).join(';')).join('\r\n');

@@ -78,6 +78,20 @@
       "when": 1797188575193,
       "tag": "0010_alinhar_limite_faturamento_menu_obras",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797188993543,
+      "tag": "0011_itens_pagos_por_medicao",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797189168520,
+      "tag": "0012_proteger_valor_medicao_detalhada",
+      "breakpoints": true
     }
   ]
 }

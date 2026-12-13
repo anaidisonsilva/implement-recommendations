@@ -3,13 +3,13 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { toast } from 'sonner';
 import { FunctionsHttpError } from '@supabase/supabase-js';
+import { executarItensDasMedicoes } from '@/lib/medicaoItens';
 
 export type Obra = Database['public']['Tables']['obras']['Row'];
 export type ObraInsert = Database['public']['Tables']['obras']['Insert'];
 export type ObraItemInsert = Database['public']['Tables']['obra_itens']['Insert'];
 export type ObraItem = Database['public']['Tables']['obra_itens']['Row'];
 export type ObraMedicao = Database['public']['Tables']['obra_medicoes']['Row'];
-export type ObraMedicaoInsert = Database['public']['Tables']['obra_medicoes']['Insert'];
 
 export const useSaveExecucaoItens = () => {
   const qc = useQueryClient();
@@ -68,11 +68,11 @@ export const useObras = (prefeituraId?: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from('obras')
-        .select('*, emendas(numero, nome_parlamentar, esfera), obra_medicoes(*), obra_itens(*)')
+        .select('*, emendas(numero, nome_parlamentar, esfera), obra_medicoes(*, obra_medicao_itens(*)), obra_itens(*)')
         .eq('prefeitura_id', prefeituraId!)
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return data;
+      return data.map((o) => ({ ...o, obra_itens: executarItensDasMedicoes(o.obra_itens, o.obra_medicoes) }));
     },
   });
 
@@ -121,11 +121,13 @@ export const useDeleteObra = () => {
 export const useAddMedicao = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (values: ObraMedicaoInsert) => {
-      const { data: u } = await supabase.auth.getUser();
-      const { error } = await supabase.from('obra_medicoes').insert({ ...values, created_by: u.user?.id });
+    mutationFn: async (values: { obra_id: string; medicao_id?: string; data_medicao?: string; percentual?: number; descricao?: string; foto_url?: string; itens: { item_id: string; quantidade: number; preco_pago: number }[] }) => {
+      const { data, error } = await supabase.rpc('salvar_medicao_itens', {
+        _obra_id: values.obra_id, _medicao_id: values.medicao_id ?? null, _data: values.data_medicao ?? null,
+        _percentual: values.percentual ?? null, _descricao: values.descricao ?? null, _foto: values.foto_url ?? null, _itens: values.itens,
+      });
       if (error) throw error;
-      // O gatilho do banco soma as medições no valor pago e aplica o percentual mais recente.
+      return data;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['obras'] });

@@ -10,12 +10,14 @@ import { parseSafeDate } from '@/lib/safeDate';
 import { cn } from '@/lib/utils';
 import MedicaoAnexos from './MedicaoAnexos';
 import ObraExecucaoTable from './ObraExecucaoTable';
+import MedicaoItensTable from './MedicaoItensTable';
+import type { ItemMedicao } from '@/lib/medicaoItens';
 
 const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const dt = (d?: string | null) => (d ? format(parseSafeDate(d), 'dd/MM/yyyy') : '-');
 
 const ObraPublicCard = ({ obra: o, slug }: { obra: any; slug?: string }) => {
-  const medicoes = [...medicoesNumeradas((o.obra_medicoes ?? []) as ObraMedicao[])].reverse();
+  const medicoes = [...medicoesNumeradas((o.obra_medicoes ?? []) as (ObraMedicao & { obra_medicao_itens?: ItemMedicao[] })[])].reverse();
 
   return (
     <article className="rounded-lg border border-border bg-card p-5">
@@ -82,6 +84,7 @@ const ObraPublicCard = ({ obra: o, slug }: { obra: any; slug?: string }) => {
           {(o.obra_itens ?? []).length === 0 && <p className="text-sm text-muted-foreground">Nenhum item cadastrado para esta obra.</p>}
 
           <ObraExecucaoTable itens={o.obra_itens ?? []} />
+          {medicoes.some((m) => !m.obra_medicao_itens?.length) && <p className="text-sm text-muted-foreground">Há medições sem detalhamento dos itens. Os totais calculados pelas medições incluem somente os itens detalhados e podem não representar toda a execução da obra.</p>}
 
           <section className="space-y-2">
             <h3 className="text-sm font-semibold">Medições e fotos ({medicoes.length})</h3>
@@ -104,6 +107,7 @@ const ObraPublicCard = ({ obra: o, slug }: { obra: any; slug?: string }) => {
                     </div>
                     {m.foto_url && <a href={m.foto_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">Ver foto da medição <ExternalLink className="h-3 w-3" /></a>}
                     <MedicaoAnexos medicao={m} numero={m.numero} />
+                    <MedicaoItensTable itens={o.obra_itens ?? []} linhas={m.obra_medicao_itens ?? []} />
                   </li>
                 ))}
               </ul>

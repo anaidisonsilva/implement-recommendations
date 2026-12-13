@@ -27,6 +27,7 @@ import {
   Clock,
   Handshake,
   ClipboardList,
+  HardHat,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -268,6 +269,12 @@ const PrefeituraPortal = () => {
                   <Link to={`/p/${slug}/programas`}>
                     <ClipboardList className="mr-2 h-4 w-4" />
                     Programas
+                  </Link>
+                </Button>
+                <Button variant="outline" asChild>
+                  <Link to={`/p/${slug}/obras`}>
+                    <HardHat className="mr-2 h-4 w-4" />
+                    Obras
                   </Link>
                 </Button>
               </div>

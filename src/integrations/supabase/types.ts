@@ -413,6 +413,171 @@ export type Database = {
           },
         ]
       }
+      obra_medicoes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          data_medicao: string
+          descricao: string | null
+          foto_url: string | null
+          id: string
+          obra_id: string
+          percentual: number
+          valor_medido: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          data_medicao: string
+          descricao?: string | null
+          foto_url?: string | null
+          id?: string
+          obra_id: string
+          percentual?: number
+          valor_medido?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          data_medicao?: string
+          descricao?: string | null
+          foto_url?: string | null
+          id?: string
+          obra_id?: string
+          percentual?: number
+          valor_medido?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_medicoes_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      obras: {
+        Row: {
+          cnpj_contratada: string | null
+          created_at: string
+          created_by: string | null
+          data_conclusao: string | null
+          data_inicio: string | null
+          data_prevista_termino: string | null
+          descricao: string | null
+          emenda_id: string | null
+          empresa_contratada: string | null
+          fiscal_responsavel: string | null
+          fonte_recurso: string | null
+          id: string
+          latitude: number | null
+          localizacao: string | null
+          longitude: number | null
+          modalidade_licitacao: string | null
+          motivo_paralisacao: string | null
+          numero_contrato: string | null
+          numero_processo_licitatorio: string | null
+          objeto: string
+          percentual_execucao: number
+          prefeitura_id: string
+          situacao: Database["public"]["Enums"]["situacao_obra"]
+          updated_at: string
+          valor_aditivos: number
+          valor_contratado: number
+          valor_pago: number
+        }
+        ComputedFields: never
+        Insert: {
+          cnpj_contratada?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_conclusao?: string | null
+          data_inicio?: string | null
+          data_prevista_termino?: string | null
+          descricao?: string | null
+          emenda_id?: string | null
+          empresa_contratada?: string | null
+          fiscal_responsavel?: string | null
+          fonte_recurso?: string | null
+          id?: string
+          latitude?: number | null
+          localizacao?: string | null
+          longitude?: number | null
+          modalidade_licitacao?: string | null
+          motivo_paralisacao?: string | null
+          numero_contrato?: string | null
+          numero_processo_licitatorio?: string | null
+          objeto: string
+          percentual_execucao?: number
+          prefeitura_id: string
+          situacao?: Database["public"]["Enums"]["situacao_obra"]
+          updated_at?: string
+          valor_aditivos?: number
+          valor_contratado?: number
+          valor_pago?: number
+        }
+        Update: {
+          cnpj_contratada?: string | null
+          created_at?: string
+          created_by?: string | null
+          data_conclusao?: string | null
+          data_inicio?: string | null
+          data_prevista_termino?: string | null
+          descricao?: string | null
+          emenda_id?: string | null
+          empresa_contratada?: string | null
+          fiscal_responsavel?: string | null
+          fonte_recurso?: string | null
+          id?: string
+          latitude?: number | null
+          localizacao?: string | null
+          longitude?: number | null
+          modalidade_licitacao?: string | null
+          motivo_paralisacao?: string | null
+          numero_contrato?: string | null
+          numero_processo_licitatorio?: string | null
+          objeto?: string
+          percentual_execucao?: number
+          prefeitura_id?: string
+          situacao?: Database["public"]["Enums"]["situacao_obra"]
+          updated_at?: string
+          valor_aditivos?: number
+          valor_contratado?: number
+          valor_pago?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obras_emenda_id_fkey"
+            columns: ["emenda_id"]
+            isOneToOne: false
+            referencedRelation: "emendas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obras_emenda_id_fkey"
+            columns: ["emenda_id"]
+            isOneToOne: false
+            referencedRelation: "emendas_publicas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obras_prefeitura_id_fkey"
+            columns: ["prefeitura_id"]
+            isOneToOne: false
+            referencedRelation: "prefeituras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "obras_prefeitura_id_fkey"
+            columns: ["prefeitura_id"]
+            isOneToOne: false
+            referencedRelation: "prefeituras_publicas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pagamentos: {
         Row: {
           created_at: string
@@ -847,6 +1012,12 @@ export type Database = {
         | "transferencia_especial"
         | "convenio"
         | "fundo_a_fundo"
+      situacao_obra:
+        | "nao_iniciada"
+        | "em_andamento"
+        | "paralisada"
+        | "concluida"
+        | "cancelada"
       status_emenda:
         | "pendente"
         | "aprovado"
@@ -993,6 +1164,13 @@ export const Constants = {
         "transferencia_especial",
         "convenio",
         "fundo_a_fundo",
+      ],
+      situacao_obra: [
+        "nao_iniciada",
+        "em_andamento",
+        "paralisada",
+        "concluida",
+        "cancelada",
       ],
       status_emenda: [
         "pendente",

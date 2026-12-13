@@ -1,0 +1,156 @@
+import { useEffect, useState } from 'react';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SITUACAO_OBRA_LABEL, SituacaoObra } from '@/lib/obras';
+import { Obra, useSaveObra } from '@/hooks/useObras';
+
+interface Props {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  prefeituraId: string;
+  obra?: Obra | null;
+  emendas: { id: string; numero: string | null; objeto: string }[];
+}
+
+const empty = {
+  objeto: '', descricao: '', localizacao: '', latitude: '', longitude: '',
+  situacao: 'nao_iniciada' as SituacaoObra, motivo_paralisacao: '',
+  numero_contrato: '', numero_processo_licitatorio: '', modalidade_licitacao: '',
+  empresa_contratada: '', cnpj_contratada: '', fiscal_responsavel: '', fonte_recurso: '',
+  valor_contratado: '', valor_aditivos: '', valor_pago: '', percentual_execucao: '0',
+  data_inicio: '', data_prevista_termino: '', data_conclusao: '', emenda_id: 'none',
+};
+
+const ObraFormDialog = ({ open, onOpenChange, prefeituraId, obra, emendas }: Props) => {
+  const [f, setF] = useState(empty);
+  const save = useSaveObra();
+
+  useEffect(() => {
+    if (!open) return;
+    if (obra) {
+      const o: any = obra;
+      const next: any = { ...empty };
+      Object.keys(empty).forEach((k) => { next[k] = o[k] == null ? '' : String(o[k]); });
+      next.emenda_id = obra.emenda_id ?? 'none';
+      setF(next);
+    } else setF(empty);
+  }, [open, obra]);
+
+  const set = (k: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setF((p) => ({ ...p, [k]: e.target.value }));
+
+  const num = (v: string) => (v === '' ? 0 : Number(v.replace(',', '.')));
+  const txt = (v: string) => (v.trim() === '' ? null : v.trim());
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (f.situacao === 'paralisada' && !f.motivo_paralisacao.trim()) return;
+    await save.mutateAsync({
+      id: obra?.id,
+      prefeitura_id: prefeituraId,
+      emenda_id: f.emenda_id === 'none' ? null : f.emenda_id,
+      objeto: f.objeto.trim(),
+      descricao: txt(f.descricao), localizacao: txt(f.localizacao),
+      latitude: f.latitude ? num(f.latitude) : null, longitude: f.longitude ? num(f.longitude) : null,
+      situacao: f.situacao,
+      motivo_paralisacao: f.situacao === 'paralisada' ? txt(f.motivo_paralisacao) : null,
+      numero_contrato: txt(f.numero_contrato), numero_processo_licitatorio: txt(f.numero_processo_licitatorio),
+      modalidade_licitacao: txt(f.modalidade_licitacao), empresa_contratada: txt(f.empresa_contratada),
+      cnpj_contratada: txt(f.cnpj_contratada), fiscal_responsavel: txt(f.fiscal_responsavel),
+      fonte_recurso: txt(f.fonte_recurso),
+      valor_contratado: num(f.valor_contratado), valor_aditivos: num(f.valor_aditivos), valor_pago: num(f.valor_pago),
+      percentual_execucao: Math.min(100, Math.max(0, Math.round(num(f.percentual_execucao)))),
+      data_inicio: txt(f.data_inicio), data_prevista_termino: txt(f.data_prevista_termino),
+      data_conclusao: txt(f.data_conclusao),
+    });
+    onOpenChange(false);
+  };
+
+  const field = (k: keyof typeof empty, label: string, props: any = {}) => (
+    <div className="space-y-1">
+      <Label htmlFor={`obra-${k}`}>{label}</Label>
+      <Input id={`obra-${k}`} value={f[k]} onChange={set(k)} {...props} />
+    </div>
+  );
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+        <DialogHeader><DialogTitle>{obra ? 'Editar obra' : 'Nova obra'}</DialogTitle></DialogHeader>
+        <form onSubmit={submit} className="space-y-5">
+          <section className="grid gap-3 sm:grid-cols-2">
+            <div className="sm:col-span-2">{field('objeto', 'Objeto da obra *', { required: true })}</div>
+            <div className="space-y-1 sm:col-span-2">
+              <Label htmlFor="obra-descricao">Descrição</Label>
+              <Textarea id="obra-descricao" value={f.descricao} onChange={set('descricao')} />
+            </div>
+            <div className="sm:col-span-2">{field('localizacao', 'Localização (endereço)')}</div>
+            {field('latitude', 'Latitude')}
+            {field('longitude', 'Longitude')}
+          </section>
+
+          <section className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <Label>Situação *</Label>
+              <Select value={f.situacao} onValueChange={(v) => setF((p) => ({ ...p, situacao: v as SituacaoObra }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(SITUACAO_OBRA_LABEL).map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            {field('percentual_execucao', 'Execução física (%)', { type: 'number', min: 0, max: 100 })}
+            {f.situacao === 'paralisada' && (
+              <div className="space-y-1 sm:col-span-2">
+                <Label htmlFor="obra-motivo">Motivo da paralisação *</Label>
+                <Textarea id="obra-motivo" required value={f.motivo_paralisacao} onChange={set('motivo_paralisacao')} />
+              </div>
+            )}
+            {field('data_inicio', 'Data de início', { type: 'date' })}
+            {field('data_prevista_termino', 'Término previsto', { type: 'date' })}
+            {field('data_conclusao', 'Data de conclusão', { type: 'date' })}
+            {field('fiscal_responsavel', 'Fiscal responsável')}
+          </section>
+
+          <section className="grid gap-3 sm:grid-cols-2">
+            {field('empresa_contratada', 'Empresa contratada')}
+            {field('cnpj_contratada', 'CNPJ ou CPF da contratada')}
+            {field('numero_contrato', 'Nº do contrato')}
+            {field('numero_processo_licitatorio', 'Nº do processo licitatório')}
+            {field('modalidade_licitacao', 'Modalidade de licitação')}
+            {field('fonte_recurso', 'Fonte do recurso')}
+            <div className="space-y-1 sm:col-span-2">
+              <Label>Emenda vinculada</Label>
+              <Select value={f.emenda_id} onValueChange={(v) => setF((p) => ({ ...p, emenda_id: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Nenhuma (recurso próprio)</SelectItem>
+                  {emendas.map((e) => (
+                    <SelectItem key={e.id} value={e.id}>{(e.numero || 'S/N') + ' — ' + e.objeto.slice(0, 70)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </section>
+
+          <section className="grid gap-3 sm:grid-cols-3">
+            {field('valor_contratado', 'Valor contratado (R$)', { inputMode: 'decimal' })}
+            {field('valor_aditivos', 'Aditivos (R$)', { inputMode: 'decimal' })}
+            {field('valor_pago', 'Valor pago (R$)', { inputMode: 'decimal' })}
+          </section>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <Button type="submit" disabled={save.isPending}>Salvar</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default ObraFormDialog;

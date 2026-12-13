@@ -42,6 +42,8 @@ import PrefeituraEmendaDetail from "./pages/prefeitura/PrefeituraEmendaDetail";
 import PrefeturaDadosAbertos from "./pages/prefeitura/PrefeturaDadosAbertos";
 import PrefeituraConvenios from "./pages/prefeitura/PrefeituraConvenios";
 import PrefeituraProgramas from "./pages/prefeitura/PrefeituraProgramas";
+import PrefeituraObras from "./pages/prefeitura/PrefeituraObras";
+import PrefeituraObrasAdmin from "./pages/prefeitura/PrefeituraObrasAdmin";
 
 const queryClient = new QueryClient();
 
@@ -72,6 +74,17 @@ const App = () => (
             <Route path="/p/:slug/dados-abertos" element={<PrefeturaDadosAbertos />} />
             <Route path="/p/:slug/convenios" element={<PrefeituraConvenios />} />
             <Route path="/p/:slug/programas" element={<PrefeituraProgramas />} />
+            <Route path="/p/:slug/obras" element={<PrefeituraObras />} />
+            <Route
+              path="/p/:slug/admin/obras"
+              element={
+                <ProtectedRoute>
+                  <PrefeituraLayout>
+                    <PrefeituraObrasAdmin />
+                  </PrefeituraLayout>
+                </ProtectedRoute>
+              }
+            />
             <Route path="/p/:slug/emenda/:id" element={<PrefeituraEmendaDetail />} />
             <Route path="/p/:slug/auth" element={<PrefeituraAuth />} />
             <Route

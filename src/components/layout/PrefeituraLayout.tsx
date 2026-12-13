@@ -9,6 +9,7 @@ import {
   Menu,
   Users,
   Receipt,
+  HardHat,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -44,6 +45,11 @@ const PrefeituraLayout = ({ children }: PrefeituraLayoutProps) => {
       name: 'Emendas',
       href: `/p/${slug}/emendas`,
       icon: FileText,
+    },
+    {
+      name: 'Obras',
+      href: `/p/${slug}/admin/obras`,
+      icon: HardHat,
     },
     {
       name: 'Faturamento',

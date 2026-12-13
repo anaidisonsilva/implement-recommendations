@@ -68,7 +68,6 @@ const PublicDashboardCharts = ({ stats }: PublicDashboardChartsProps) => {
     { label: 'Empenhado', value: stats.valorEmpenhado ?? 0 },
     { label: 'Liquidado', value: stats.valorLiquidado ?? 0 },
     { label: 'Pago', value: stats.valorPago ?? 0 },
-    { label: 'Repassado', value: stats.valorRepassado ?? 0 },
   ];
   const hasFunnel = funnelStages.some((stage) => stage.value > 0);
   const funnelMax = Math.max(...funnelStages.map((stage) => stage.value), 1);

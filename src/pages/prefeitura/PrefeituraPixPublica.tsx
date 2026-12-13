@@ -1,3 +1,4 @@
+import { calcRendimentos } from "@/lib/rendimentos";
 import { useState, useMemo, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import PortalBreadcrumb from '@/components/prefeitura/PortalBreadcrumb';
@@ -119,11 +120,17 @@ const PrefeituraPixPublica = () => {
     const emendasComValor = data.filter((e) => e.status !== 'pendente' && e.status !== 'cancelado');
     const valorConcedente = emendasComValor.reduce((acc, e) => acc + Number(e.valor), 0);
     const valorContrapartida = emendasComValor.reduce((acc, e) => acc + Number(e.contrapartida || 0), 0);
+    const calc = emendasComValor.map((e) => ({ e, r: calcRendimentos(e) }));
+    const valorTotal = calc.reduce((acc, { r }) => acc + r.valorTotal, 0);
     return {
       totalEmendas: data.length,
       valorConcedente,
-      valorTotal: valorConcedente + valorContrapartida,
-      valorExecutado: emendasComValor.reduce((acc, e) => acc + Number(e.valor_executado), 0),
+      valorTotal,
+      valorPrevisto: valorTotal,
+      valorEmpenhado: calc.reduce((acc, { r }) => acc + r.valorEmpenhado, 0),
+      valorLiquidado: calc.reduce((acc, { e }) => acc + Number(e.valor_liquidado || 0), 0),
+      valorPago: calc.reduce((acc, { e }) => acc + Number(e.valor_pago || 0), 0),
+      valorExecutado: calc.reduce((acc, { e }) => acc + Math.max(Number(e.valor_pago || 0), Number(e.valor_executado || 0)), 0),
       valorContrapartida,
       emendasPendentes: data.filter((e) => e.status === 'pendente').length,
       emendasAprovadas: data.filter((e) => e.status === 'aprovado').length,

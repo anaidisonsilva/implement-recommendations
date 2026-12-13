@@ -35,3 +35,7 @@ export const isObraAtrasada = (
 /** Ano da obra: ano de início; sem início, ano de cadastro. */
 export const anoObra = (o: { data_inicio?: string | null; created_at: string }) =>
   Number(String(o.data_inicio || o.created_at).substring(0, 4));
+
+/** O menu público de Obras fica visível por padrão e só é ocultado pela opção da prefeitura. */
+export const menuObrasPublicoVisivel = (prefeitura: { mostrar_obras_publico?: boolean | null }) =>
+  prefeitura.mostrar_obras_publico !== false;

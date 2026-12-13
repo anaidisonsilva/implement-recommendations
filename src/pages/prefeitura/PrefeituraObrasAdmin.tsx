@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { usePrefeituraBySlug } from '@/hooks/usePrefeituras';
+import { usePrefeituraBySlug, useUpdatePrefeitura } from '@/hooks/usePrefeituras';
 import { Obra, useDeleteObra, useObras } from '@/hooks/useObras';
 import { SITUACAO_OBRA_CLASS, SITUACAO_OBRA_LABEL, isObraAtrasada, valorAtualizadoObra, anoObra } from '@/lib/obras';
 import YearFilter from '@/components/dashboard/YearFilter';
@@ -12,6 +12,7 @@ import MedicoesDialog from '@/components/obras/MedicoesDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
+import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { HardHat, Loader2, Pencil, Plus, Ruler, Trash2 } from 'lucide-react';
@@ -27,6 +28,7 @@ const PrefeituraObrasAdmin = () => {
   const ano = anoParam || String(new Date().getFullYear());
   const obrasAno = useMemo(() => (obras ?? []).filter((o) => ano === 'todos' || anoObra(o) === Number(ano)), [obras, ano]);
   const del = useDeleteObra();
+  const updatePrefeitura = useUpdatePrefeitura();
   const [busca, setBusca] = useState('');
   const [editing, setEditing] = useState<Obra | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -66,6 +68,19 @@ const PrefeituraObrasAdmin = () => {
         <YearFilter selectedYear={ano} onYearChange={setSelectedYear} />
         <Button onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="mr-2 h-4 w-4" />Nova obra</Button>
         </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
+        <div>
+          <label htmlFor="mostrar-obras-publico" className="text-sm font-medium">Mostrar Obras no portal público</label>
+          <p className="text-sm text-muted-foreground">Quando desativado, o botão Obras deixa de aparecer na página pública da prefeitura.</p>
+        </div>
+        <Switch
+          id="mostrar-obras-publico"
+          checked={prefeitura.mostrar_obras_publico !== false}
+          disabled={updatePrefeitura.isPending}
+          onCheckedChange={(mostrar) => updatePrefeitura.mutate({ id: prefeitura.id, mostrar_obras_publico: mostrar })}
+        />
       </div>
 
       <Input placeholder="Buscar por objeto, empresa, contrato ou local" value={busca} onChange={(e) => setBusca(e.target.value)} className="max-w-md" />

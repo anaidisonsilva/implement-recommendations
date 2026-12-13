@@ -11,6 +11,7 @@ export interface Prefeitura {
   municipio: string;
   logo_url: string | null;
   ativo: boolean;
+  mostrar_obras_publico: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -115,7 +116,7 @@ export const useUpdatePrefeitura = () => {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['prefeituras'] });
-      queryClient.invalidateQueries({ queryKey: ['prefeitura', data.id] });
+      queryClient.invalidateQueries({ queryKey: ['prefeitura'] });
       toast.success('Prefeitura atualizada com sucesso!');
     },
     onError: (error: Error) => {

@@ -733,6 +733,7 @@ export type Database = {
           id: string
           is_teste: boolean
           logo_url: string | null
+          mostrar_obras_publico: boolean
           municipio: string
           nome: string
           slug: string
@@ -749,6 +750,7 @@ export type Database = {
           id?: string
           is_teste?: boolean
           logo_url?: string | null
+          mostrar_obras_publico?: boolean
           municipio: string
           nome: string
           slug: string
@@ -764,6 +766,7 @@ export type Database = {
           id?: string
           is_teste?: boolean
           logo_url?: string | null
+          mostrar_obras_publico?: boolean
           municipio?: string
           nome?: string
           slug?: string

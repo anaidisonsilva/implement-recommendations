@@ -5,6 +5,7 @@ import AdvancedSearch, { defaultFilters, applyAdvancedFilters, hasActiveAdvanced
 import LastUpdatedBanner from '@/components/prefeitura/LastUpdatedBanner';
 import PublicExportDialog from '@/components/emendas/PublicExportDialog';
 import { getFormaRepasseLabel } from '@/lib/formaRepasse';
+import { menuObrasPublicoVisivel } from '@/lib/obras';
 import { FullPortalSkeleton, TableSkeleton } from '@/components/ui/skeletons';
 import {
   FileText,
@@ -271,12 +272,14 @@ const PrefeituraPortal = () => {
                     Programas
                   </Link>
                 </Button>
-                <Button variant="outline" asChild>
-                  <Link to={`/p/${slug}/obras`}>
-                    <HardHat className="mr-2 h-4 w-4" />
-                    Obras
-                  </Link>
-                </Button>
+                {menuObrasPublicoVisivel(prefeitura) && (
+                  <Button variant="outline" asChild>
+                    <Link to={`/p/${slug}/obras`}>
+                      <HardHat className="mr-2 h-4 w-4" />
+                      Obras
+                    </Link>
+                  </Button>
+                )}
               </div>
             </div>
           </div>

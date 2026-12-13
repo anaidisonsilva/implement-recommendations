@@ -413,6 +413,57 @@ export type Database = {
           },
         ]
       }
+      obra_itens: {
+        Row: {
+          codigo: string | null
+          created_at: string
+          descricao: string
+          id: string
+          lote: string | null
+          numero_item: number
+          obra_id: string
+          quantidade: number
+          unidade: string | null
+          valor_unitario_contratado: number | null
+          valor_unitario_estimado: number
+        }
+        ComputedFields: never
+        Insert: {
+          codigo?: string | null
+          created_at?: string
+          descricao: string
+          id?: string
+          lote?: string | null
+          numero_item: number
+          obra_id: string
+          quantidade?: number
+          unidade?: string | null
+          valor_unitario_contratado?: number | null
+          valor_unitario_estimado?: number
+        }
+        Update: {
+          codigo?: string | null
+          created_at?: string
+          descricao?: string
+          id?: string
+          lote?: string | null
+          numero_item?: number
+          obra_id?: string
+          quantidade?: number
+          unidade?: string | null
+          valor_unitario_contratado?: number | null
+          valor_unitario_estimado?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obra_itens_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       obra_medicoes: {
         Row: {
           created_at: string

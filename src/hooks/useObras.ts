@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 export type Obra = Database['public']['Tables']['obras']['Row'];
 export type ObraInsert = Database['public']['Tables']['obras']['Insert'];
+export type ObraItemInsert = Database['public']['Tables']['obra_itens']['Insert'];
 export type ObraMedicao = Database['public']['Tables']['obra_medicoes']['Row'];
 export type ObraMedicaoInsert = Database['public']['Tables']['obra_medicoes']['Insert'];
 
@@ -15,7 +16,7 @@ export const useObras = (prefeituraId?: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from('obras')
-        .select('*, emendas(numero, nome_parlamentar, esfera), obra_medicoes(*)')
+        .select('*, emendas(numero, nome_parlamentar, esfera), obra_medicoes(*), obra_itens(*)')
         .eq('prefeitura_id', prefeituraId!)
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -26,14 +27,22 @@ export const useObras = (prefeituraId?: string) =>
 export const useSaveObra = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...values }: ObraInsert & { id?: string }) => {
+    mutationFn: async ({ id, itens, ...values }: ObraInsert & { id?: string; itens?: Omit<ObraItemInsert, 'obra_id'>[] }) => {
+      let obraId = id;
       if (id) {
         const { error } = await supabase.from('obras').update(values).eq('id', id);
         if (error) throw error;
       } else {
         const { data: u } = await supabase.auth.getUser();
-        const { error } = await supabase.from('obras').insert({ ...values, created_by: u.user?.id });
+        const { data, error } = await supabase.from('obras').insert({ ...values, created_by: u.user?.id }).select('id').single();
         if (error) throw error;
+        obraId = data.id;
+      }
+      if (itens && obraId) {
+        const { error: de } = await supabase.from('obra_itens').delete().eq('obra_id', obraId);
+        if (de) throw de;
+        const { error: ie } = await supabase.from('obra_itens').insert(itens.map((i) => ({ ...i, obra_id: obraId! })));
+        if (ie) throw new Error('Obra salva, mas os itens não foram gravados: ' + ie.message);
       }
     },
     onSuccess: () => {

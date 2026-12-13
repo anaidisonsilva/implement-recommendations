@@ -162,6 +162,29 @@ const PrefeituraObras = () => {
                       <dt className="text-muted-foreground">Fiscal</dt><dd>{o.fiscal_responsavel || '-'}</dd>
                     </dl>
                     {o.emenda_id && <Link to={`/p/${slug}/emenda/${o.emenda_id}`} className="text-sm text-primary hover:underline">Ver emenda vinculada</Link>}
+                    {(o.obra_itens ?? []).length > 0 && (
+                      <details className="text-sm">
+                        <summary className="cursor-pointer font-medium">Itens da obra ({o.obra_itens.length})</summary>
+                        <div className="mt-2 overflow-x-auto">
+                          <table className="w-full text-xs">
+                            <thead><tr className="border-b border-border text-left text-muted-foreground">
+                              <th className="py-1 pr-2">Item</th><th className="pr-2">Descrição</th><th className="pr-2">Un.</th><th className="pr-2 text-right">Qtd.</th>
+                              <th className="pr-2 text-right">Estimado</th><th className="text-right">Contratado</th>
+                            </tr></thead>
+                            <tbody>
+                              {[...o.obra_itens].sort((a: any, b: any) => a.numero_item - b.numero_item).map((i: any) => (
+                                <tr key={i.id} className="border-b border-border/50">
+                                  <td className="py-1 pr-2">{i.numero_item}</td><td className="pr-2">{i.descricao}</td><td className="pr-2">{i.unidade}</td>
+                                  <td className="pr-2 text-right">{Number(i.quantidade).toLocaleString('pt-BR')}</td>
+                                  <td className="pr-2 text-right">{brl(Number(i.quantidade) * Number(i.valor_unitario_estimado))}</td>
+                                  <td className="text-right">{i.valor_unitario_contratado == null ? '-' : brl(Number(i.quantidade) * Number(i.valor_unitario_contratado))}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </details>
+                    )}
                     {medicoes.length > 0 && (
                       <details className="text-sm">
                         <summary className="cursor-pointer font-medium">Medições e fotos ({medicoes.length})</summary>

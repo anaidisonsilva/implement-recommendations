@@ -15,6 +15,13 @@
       "when": 1797184455299,
       "tag": "0001_create_obras",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797185149310,
+      "tag": "0002_create_obra_itens",
+      "breakpoints": true
     }
   ]
 }

@@ -7,6 +7,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SITUACAO_OBRA_LABEL, SituacaoObra } from '@/lib/obras';
 import { Obra, useSaveObra } from '@/hooks/useObras';
+import { ArquivoExp, ArquivoImp, decodeArquivo, juntarItens, parseExp, parseImp, totalItens } from '@/lib/obraArquivos';
+import { toast } from 'sonner';
 
 interface Props {
   open: boolean;
@@ -25,12 +27,41 @@ const empty = {
   data_inicio: '', data_prevista_termino: '', data_conclusao: '', emenda_id: 'none',
 };
 
+const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+
 const ObraFormDialog = ({ open, onOpenChange, prefeituraId, obra, emendas }: Props) => {
   const [f, setF] = useState(empty);
   const save = useSaveObra();
+  const [imp, setImp] = useState<ArquivoImp | null>(null);
+  const [exp, setExp] = useState<ArquivoExp | null>(null);
+
+  const lerArquivo = async (file: File | undefined, tipo: 'imp' | 'exp') => {
+    if (!file) return;
+    try {
+      const txt = decodeArquivo(await file.arrayBuffer());
+      if (tipo === 'imp') {
+        const r = parseImp(txt); setImp(r);
+        setF((p) => ({ ...p, numero_processo_licitatorio: p.numero_processo_licitatorio || `${r.processo}/${r.ano}` }));
+      } else {
+        const r = parseExp(txt); setExp(r);
+        setF((p) => ({ ...p, empresa_contratada: r.empresa || p.empresa_contratada, cnpj_contratada: r.cnpj || p.cnpj_contratada }));
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Arquivo inválido');
+    }
+  };
+
+  const itensImportados = imp ? juntarItens(imp, exp) : null;
+  const totais = itensImportados ? totalItens(itensImportados) : null;
+
+  useEffect(() => {
+    if (totais && exp && totais.contratado > 0) setF((p) => ({ ...p, valor_contratado: totais.contratado.toFixed(2) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [imp, exp]);
 
   useEffect(() => {
     if (!open) return;
+    setImp(null); setExp(null);
     if (obra) {
       const o: any = obra;
       const next: any = { ...empty };
@@ -66,6 +97,7 @@ const ObraFormDialog = ({ open, onOpenChange, prefeituraId, obra, emendas }: Pro
       percentual_execucao: Math.min(100, Math.max(0, Math.round(num(f.percentual_execucao)))),
       data_inicio: txt(f.data_inicio), data_prevista_termino: txt(f.data_prevista_termino),
       data_conclusao: txt(f.data_conclusao),
+      itens: itensImportados ?? undefined,
     });
     onOpenChange(false);
   };
@@ -135,6 +167,29 @@ const ObraFormDialog = ({ open, onOpenChange, prefeituraId, obra, emendas }: Pro
             {field('numero_processo_licitatorio', 'Nº do processo licitatório')}
             {field('modalidade_licitacao', 'Modalidade de licitação')}
             {field('fonte_recurso', 'Fonte do recurso')}
+          </section>
+
+          <section className="space-y-3 rounded-md border border-border p-3">
+            <p className="text-sm font-medium">Itens da obra (arquivos do sistema de licitação)</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label htmlFor="obra-imp">Arquivo inicial (.IMP)</Label>
+                <Input id="obra-imp" type="file" accept=".imp,.IMP" onChange={(e) => lerArquivo(e.target.files?.[0], 'imp')} />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="obra-exp">Arquivo final (.EXP)</Label>
+                <Input id="obra-exp" type="file" accept=".exp,.EXP" onChange={(e) => lerArquivo(e.target.files?.[0], 'exp')} />
+              </div>
+            </div>
+            {itensImportados ? (
+              <p className="text-sm text-muted-foreground">
+                {itensImportados.length} itens lidos • Estimado {brl(totais!.estimado)}
+                {exp && <> • Contratado {brl(totais!.contratado)} ({exp.empresa})</>}
+                {obra && ' — ao salvar, os itens atuais da obra serão substituídos.'}
+              </p>
+            ) : (
+              obra && (obra as any).obra_itens?.length > 0 && <p className="text-sm text-muted-foreground">{(obra as any).obra_itens.length} itens já cadastrados. Envie novos arquivos para substituir.</p>
+            )}
           </section>
 
           <section className="grid gap-3 sm:grid-cols-3">

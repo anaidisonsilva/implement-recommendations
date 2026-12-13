@@ -84,103 +84,105 @@ const PublicDashboardCharts = ({ stats }: PublicDashboardChartsProps) => {
         )}
       >
         <h3 className="mb-4 font-semibold text-foreground">Execução Orçamentária</h3>
-        
-        <div className="flex items-center gap-6">
-          <div className="relative h-36 w-36">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={45}
-                  outerRadius={65}
-                  paddingAngle={2}
-                  dataKey="value"
-                  isAnimationActive={pieInView}
-                  animationDuration={1200}
-                  animationEasing="ease-out"
-                >
-                  {pieData.map((_, index) => (
-                    <Cell key={`cell-${index}`} fill={PIE_COLORS[index]} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  formatter={(value: number) => formatCurrency(value)}
-                  contentStyle={{
-                    backgroundColor: 'hsl(var(--card))',
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px',
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-2xl font-bold text-foreground">
-                {percentual.toFixed(0)}%
-              </span>
+
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
+          <div className="flex shrink-0 items-center gap-6">
+            <div className="relative h-36 w-36">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={45}
+                    outerRadius={65}
+                    paddingAngle={2}
+                    dataKey="value"
+                    isAnimationActive={pieInView}
+                    animationDuration={1200}
+                    animationEasing="ease-out"
+                  >
+                    {pieData.map((_, index) => (
+                      <Cell key={`cell-${index}`} fill={PIE_COLORS[index]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(value: number) => formatCurrency(value)}
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-bold text-foreground">
+                  {percentual.toFixed(0)}%
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <div className="h-3 w-3 rounded-full" style={{ backgroundColor: PIE_COLORS[0] }} />
+                  <span className="text-sm text-muted-foreground">Executado</span>
+                </div>
+                <p className="mt-1 text-lg font-semibold text-foreground">
+                  {formatCurrency(executado)}
+                </p>
+              </div>
+
+              <div>
+                <div className="flex items-center gap-2">
+                  <div className="h-3 w-3 rounded-full" style={{ backgroundColor: PIE_COLORS[1] }} />
+                  <span className="text-sm text-muted-foreground">A Executar</span>
+                </div>
+                <p className="mt-1 text-lg font-semibold text-foreground">
+                  {formatCurrency(restante)}
+                </p>
+              </div>
+
+              <div className="pt-2 border-t border-border">
+                <span className="text-sm text-muted-foreground">Total Empenhado</span>
+                <p className="mt-1 text-lg font-bold text-primary">
+                  {formatCurrency(stats.valorTotal)}
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="flex-1 space-y-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <div className="h-3 w-3 rounded-full" style={{ backgroundColor: PIE_COLORS[0] }} />
-                <span className="text-sm text-muted-foreground">Executado</span>
+          {hasFunnel && (
+            <div className="min-w-0 flex-1 border-t border-border pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Estágios da execução
+              </p>
+              <div className="space-y-2.5">
+                {funnelStages.map((stage) => {
+                  const width = (stage.value / funnelMax) * 100;
+                  return (
+                    <div key={stage.label}>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="text-xs text-muted-foreground">{stage.label}</span>
+                        <span className="text-xs font-semibold tabular-nums text-foreground">
+                          {formatCurrencyFull(stage.value)}
+                        </span>
+                      </div>
+                      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                        <div
+                          className="h-full rounded-full bg-primary transition-all duration-1000 ease-out"
+                          style={{ width: `${stage.value > 0 ? Math.max(width, 2) : 0}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-              <p className="mt-1 text-lg font-semibold text-foreground">
-                {formatCurrency(executado)}
-              </p>
             </div>
-            
-            <div>
-              <div className="flex items-center gap-2">
-                <div className="h-3 w-3 rounded-full" style={{ backgroundColor: PIE_COLORS[1] }} />
-                <span className="text-sm text-muted-foreground">A Executar</span>
-              </div>
-              <p className="mt-1 text-lg font-semibold text-foreground">
-                {formatCurrency(restante)}
-              </p>
-            </div>
-
-            <div className="pt-2 border-t border-border">
-              <span className="text-sm text-muted-foreground">Total Empenhado</span>
-              <p className="mt-1 text-lg font-bold text-primary">
-                {formatCurrency(stats.valorTotal)}
-              </p>
-            </div>
-          </div>
+          )}
         </div>
-
-        {hasFunnel && (
-          <div className="mt-5 border-t border-border pt-4">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Estágios da execução
-            </p>
-            <div className="space-y-2.5">
-              {funnelStages.map((stage) => {
-                const width = (stage.value / funnelMax) * 100;
-                return (
-                  <div key={stage.label}>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-xs text-muted-foreground">{stage.label}</span>
-                      <span className="text-xs font-semibold tabular-nums text-foreground">
-                        {formatCurrencyFull(stage.value)}
-                      </span>
-                    </div>
-                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                      <div
-                        className="h-full rounded-full bg-primary transition-all duration-1000 ease-out"
-                        style={{ width: `${stage.value > 0 ? Math.max(width, 2) : 0}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
 
       <div

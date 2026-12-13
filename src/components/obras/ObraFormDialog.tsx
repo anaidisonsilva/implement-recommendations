@@ -34,6 +34,7 @@ const ObraFormDialog = ({ open, onOpenChange, prefeituraId, obra, emendas }: Pro
   const save = useSaveObra();
   const [imp, setImp] = useState<ArquivoImp | null>(null);
   const [exp, setExp] = useState<ArquivoExp | null>(null);
+  const [modoValores, setModoValores] = useState<'manual' | 'arquivos'>('manual');
 
   const lerArquivo = async (file: File | undefined, tipo: 'imp' | 'exp') => {
     if (!file) return;
@@ -51,17 +52,19 @@ const ObraFormDialog = ({ open, onOpenChange, prefeituraId, obra, emendas }: Pro
     }
   };
 
-  const itensImportados = imp ? juntarItens(imp, exp) : null;
+  const itensImportados = modoValores === 'arquivos' && imp ? juntarItens(imp, exp) : null;
   const totais = itensImportados ? totalItens(itensImportados) : null;
 
   useEffect(() => {
-    if (totais && exp && totais.contratado > 0) setF((p) => ({ ...p, valor_contratado: totais.contratado.toFixed(2) }));
+    if (modoValores === 'arquivos' && totais && exp && totais.contratado > 0) {
+      setF((p) => ({ ...p, valor_contratado: totais.contratado.toFixed(2) }));
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [imp, exp]);
+  }, [imp, exp, modoValores]);
 
   useEffect(() => {
     if (!open) return;
-    setImp(null); setExp(null);
+    setImp(null); setExp(null); setModoValores('manual');
     if (obra) {
       const o: any = obra;
       const next: any = { ...empty };
@@ -170,32 +173,46 @@ const ObraFormDialog = ({ open, onOpenChange, prefeituraId, obra, emendas }: Pro
           </section>
 
           <section className="space-y-3 rounded-md border border-border p-3">
-            <p className="text-sm font-medium">Itens da obra (arquivos do sistema de licitação)</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="obra-imp">Arquivo inicial (.IMP)</Label>
-                <Input id="obra-imp" type="file" accept=".imp,.IMP" onChange={(e) => lerArquivo(e.target.files?.[0], 'imp')} />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="obra-exp">Arquivo final (.EXP)</Label>
-                <Input id="obra-exp" type="file" accept=".exp,.EXP" onChange={(e) => lerArquivo(e.target.files?.[0], 'exp')} />
-              </div>
+            <p className="text-sm font-medium">Como você quer informar os valores?</p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Button type="button" variant={modoValores === 'manual' ? 'default' : 'outline'} onClick={() => setModoValores('manual')}>
+                Digitar manualmente
+              </Button>
+              <Button type="button" variant={modoValores === 'arquivos' ? 'default' : 'outline'} onClick={() => setModoValores('arquivos')}>
+                Importar arquivos .IMP e .EXP
+              </Button>
             </div>
-            {itensImportados ? (
-              <p className="text-sm text-muted-foreground">
-                {itensImportados.length} itens lidos • Estimado {brl(totais!.estimado)}
-                {exp && <> • Contratado {brl(totais!.contratado)} ({exp.empresa})</>}
-                {obra && ' — ao salvar, os itens atuais da obra serão substituídos.'}
-              </p>
+            {modoValores === 'manual' ? (
+              <p className="text-sm text-muted-foreground">Digite abaixo o valor contratado, os aditivos e o valor pago. Não é necessário enviar arquivos.</p>
             ) : (
-              obra && (obra as any).obra_itens?.length > 0 && <p className="text-sm text-muted-foreground">{(obra as any).obra_itens.length} itens já cadastrados. Envie novos arquivos para substituir.</p>
+              <>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label htmlFor="obra-imp">Arquivo inicial (.IMP)</Label>
+                    <Input id="obra-imp" type="file" accept=".imp,.IMP" onChange={(e) => lerArquivo(e.target.files?.[0], 'imp')} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="obra-exp">Arquivo final (.EXP)</Label>
+                    <Input id="obra-exp" type="file" accept=".exp,.EXP" onChange={(e) => lerArquivo(e.target.files?.[0], 'exp')} />
+                  </div>
+                </div>
+                {itensImportados ? (
+                  <p className="text-sm text-muted-foreground">
+                    {itensImportados.length} itens lidos • Estimado {brl(totais!.estimado)}
+                    {exp && <> • Contratado {brl(totais!.contratado)} ({exp.empresa})</>}
+                    {obra && ' — ao salvar, os itens atuais da obra serão substituídos.'}
+                  </p>
+                ) : (
+                  obra && (obra as any).obra_itens?.length > 0 && <p className="text-sm text-muted-foreground">{(obra as any).obra_itens.length} itens já cadastrados. Envie novos arquivos para substituir.</p>
+                )}
+              </>
             )}
           </section>
 
           <section className="grid gap-3 sm:grid-cols-3">
-            {field('valor_contratado', 'Valor contratado (R$)', { inputMode: 'decimal' })}
-            {field('valor_aditivos', 'Aditivos (R$)', { inputMode: 'decimal' })}
-            {field('valor_pago', 'Valor pago (R$)', { inputMode: 'decimal' })}
+            {field('valor_contratado', 'Valor contratado (R$)', { inputMode: 'decimal', placeholder: 'Digite o valor' })}
+            {field('valor_aditivos', 'Aditivos (R$)', { inputMode: 'decimal', placeholder: 'Digite o valor' })}
+            {field('valor_pago', 'Valor pago (R$)', { inputMode: 'decimal', placeholder: 'Digite o valor' })}
           </section>
 
           <DialogFooter>

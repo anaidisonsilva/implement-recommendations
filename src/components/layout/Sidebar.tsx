@@ -16,11 +16,13 @@ import {
   Zap,
   Receipt,
   Landmark,
+  HardHat,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserRoles } from '@/hooks/useUserRoles';
+import { usePrefeitura } from '@/hooks/usePrefeituras';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -50,6 +52,11 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
   const isSuperAdmin = roles?.some(r => r.role === 'super_admin') ?? false;
   const isPrefeituraAdmin = roles?.some(r => r.role === 'prefeitura_admin') ?? false;
   const canManageUsers = isSuperAdmin || isPrefeituraAdmin;
+  const prefeituraId = roles?.find(r => r.prefeitura_id)?.prefeitura_id ?? '';
+  const { data: prefeitura } = usePrefeitura(prefeituraId);
+  const navigationItems = prefeitura?.slug
+    ? [...menuItems, { icon: HardHat, label: 'Obras', path: `/p/${prefeitura.slug}/admin/obras` }]
+    : menuItems;
 
   const handleSignOut = async () => {
     await signOut();
@@ -104,7 +111,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto p-4">
           <ul className="space-y-1">
-            {menuItems.map((item) => {
+            {navigationItems.map((item) => {
               const isActive = location.pathname === item.path;
               return (
                 <li key={item.path}>

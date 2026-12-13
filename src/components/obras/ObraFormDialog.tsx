@@ -83,6 +83,18 @@ const ObraFormDialog = ({ open, onOpenChange, prefeituraId, obra, emendas }: Pro
         <DialogHeader><DialogTitle>{obra ? 'Editar obra' : 'Nova obra'}</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-5">
           <section className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1 sm:col-span-2">
+              <Label>Emenda vinculada</Label>
+              <Select value={f.emenda_id} onValueChange={(v) => setF((p) => ({ ...p, emenda_id: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Nenhuma (recurso próprio)</SelectItem>
+                  {emendas.map((e) => (
+                    <SelectItem key={e.id} value={e.id}>{(e.numero || 'S/N') + ' — ' + e.objeto.slice(0, 70)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div className="sm:col-span-2">{field('objeto', 'Objeto da obra *', { required: true })}</div>
             <div className="space-y-1 sm:col-span-2">
               <Label htmlFor="obra-descricao">Descrição</Label>
@@ -123,18 +135,6 @@ const ObraFormDialog = ({ open, onOpenChange, prefeituraId, obra, emendas }: Pro
             {field('numero_processo_licitatorio', 'Nº do processo licitatório')}
             {field('modalidade_licitacao', 'Modalidade de licitação')}
             {field('fonte_recurso', 'Fonte do recurso')}
-            <div className="space-y-1 sm:col-span-2">
-              <Label>Emenda vinculada</Label>
-              <Select value={f.emenda_id} onValueChange={(v) => setF((p) => ({ ...p, emenda_id: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Nenhuma (recurso próprio)</SelectItem>
-                  {emendas.map((e) => (
-                    <SelectItem key={e.id} value={e.id}>{(e.numero || 'S/N') + ' — ' + e.objeto.slice(0, 70)}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
           </section>
 
           <section className="grid gap-3 sm:grid-cols-3">

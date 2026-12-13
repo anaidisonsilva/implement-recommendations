@@ -4,7 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { usePrefeituraBySlug } from '@/hooks/usePrefeituras';
 import { Obra, useDeleteObra, useObras } from '@/hooks/useObras';
-import { SITUACAO_OBRA_CLASS, SITUACAO_OBRA_LABEL, isObraAtrasada, valorAtualizadoObra } from '@/lib/obras';
+import { SITUACAO_OBRA_CLASS, SITUACAO_OBRA_LABEL, isObraAtrasada, valorAtualizadoObra, anoObra } from '@/lib/obras';
+import YearFilter from '@/components/dashboard/YearFilter';
+import { useYearParam } from '@/hooks/useYearParam';
 import ObraFormDialog from '@/components/obras/ObraFormDialog';
 import MedicoesDialog from '@/components/obras/MedicoesDialog';
 import { Button } from '@/components/ui/button';
@@ -21,6 +23,9 @@ const PrefeituraObrasAdmin = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: prefeitura } = usePrefeituraBySlug(slug ?? '');
   const { data: obras, isLoading, error } = useObras(prefeitura?.id);
+  const { selectedYear: anoParam, setSelectedYear } = useYearParam();
+  const ano = anoParam || String(new Date().getFullYear());
+  const obrasAno = useMemo(() => (obras ?? []).filter((o) => ano === 'todos' || anoObra(o) === Number(ano)), [obras, ano]);
   const del = useDeleteObra();
   const [busca, setBusca] = useState('');
   const [editing, setEditing] = useState<Obra | null>(null);
@@ -41,9 +46,9 @@ const PrefeituraObrasAdmin = () => {
 
   const filtered = useMemo(() => {
     const q = busca.toLowerCase();
-    return (obras ?? []).filter((o) => !q || [o.objeto, o.empresa_contratada, o.numero_contrato, o.localizacao]
+    return obrasAno.filter((o) => !q || [o.objeto, o.empresa_contratada, o.numero_contrato, o.localizacao]
       .some((v) => v?.toLowerCase().includes(q)));
-  }, [obras, busca]);
+  }, [obrasAno, busca]);
 
   const current = medicoesObra ? (obras ?? []).find((o) => o.id === medicoesObra.id) : null;
 
@@ -57,7 +62,10 @@ const PrefeituraObrasAdmin = () => {
           <h1 className="flex items-center gap-2 text-2xl font-bold"><HardHat className="h-6 w-6 text-primary" /> Obras Públicas</h1>
           <p className="text-sm text-muted-foreground">Cadastro e acompanhamento das obras, conforme a ATRICON.</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <YearFilter selectedYear={ano} onYearChange={setSelectedYear} />
         <Button onClick={() => { setEditing(null); setFormOpen(true); }}><Plus className="mr-2 h-4 w-4" />Nova obra</Button>
+        </div>
       </div>
 
       <Input placeholder="Buscar por objeto, empresa, contrato ou local" value={busca} onChange={(e) => setBusca(e.target.value)} className="max-w-md" />
@@ -68,6 +76,7 @@ const PrefeituraObrasAdmin = () => {
             <TableRow>
               <TableHead>Objeto</TableHead>
               <TableHead>Situação</TableHead>
+              <TableHead>Emenda</TableHead>
               <TableHead>Empresa</TableHead>
               <TableHead className="text-right">Valor atualizado</TableHead>
               <TableHead className="text-right">Pago</TableHead>
@@ -77,7 +86,7 @@ const PrefeituraObrasAdmin = () => {
           </TableHeader>
           <TableBody>
             {filtered.length === 0 && (
-              <TableRow><TableCell colSpan={7} className="py-10 text-center text-muted-foreground">Nenhuma obra cadastrada.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="py-10 text-center text-muted-foreground">Nenhuma obra cadastrada.</TableCell></TableRow>
             )}
             {filtered.map((o) => (
               <TableRow key={o.id}>
@@ -89,6 +98,7 @@ const PrefeituraObrasAdmin = () => {
                   <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', SITUACAO_OBRA_CLASS[o.situacao])}>{SITUACAO_OBRA_LABEL[o.situacao]}</span>
                   {isObraAtrasada(o) && <span className="ml-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">Atrasada</span>}
                 </TableCell>
+                <TableCell>{(o as any).emendas?.numero || (o.emenda_id ? 'S/N' : '-')}</TableCell>
                 <TableCell>{o.empresa_contratada || '-'}</TableCell>
                 <TableCell className="text-right">{brl(valorAtualizadoObra(o))}</TableCell>
                 <TableCell className="text-right">{brl(Number(o.valor_pago))}</TableCell>

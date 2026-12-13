@@ -3,7 +3,9 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import { usePrefeituraBySlug } from '@/hooks/usePrefeituras';
 import { useObras } from '@/hooks/useObras';
-import { SITUACAO_OBRA_CLASS, SITUACAO_OBRA_LABEL, SituacaoObra, isObraAtrasada, valorAtualizadoObra } from '@/lib/obras';
+import { SITUACAO_OBRA_CLASS, SITUACAO_OBRA_LABEL, SituacaoObra, isObraAtrasada, valorAtualizadoObra, anoObra } from '@/lib/obras';
+import YearFilter from '@/components/dashboard/YearFilter';
+import { useYearParam } from '@/hooks/useYearParam';
 import { parseSafeDate } from '@/lib/safeDate';
 import { formatDocumentoFornecedor } from '@/lib/documento';
 import { Button } from '@/components/ui/button';
@@ -23,6 +25,9 @@ const PrefeituraObras = () => {
   const busca = params.get('q') ?? '';
   const { data: prefeitura, isLoading: lp, error: ep } = usePrefeituraBySlug(slug ?? '');
   const { data: obras, isLoading, error } = useObras(prefeitura?.id);
+  const { selectedYear: anoParam, setSelectedYear } = useYearParam();
+  const ano = anoParam || String(new Date().getFullYear());
+  const obrasAno = useMemo(() => (obras ?? []).filter((o) => ano === 'todos' || anoObra(o) === Number(ano)), [obras, ano]);
 
   const setParam = (k: string, v: string) => setParams((prev) => {
     const p = new URLSearchParams(prev);
@@ -31,7 +36,7 @@ const PrefeituraObras = () => {
   }, { replace: true });
 
   const stats = useMemo(() => {
-    const list = obras ?? [];
+    const list = obrasAno;
     return {
       total: list.length,
       andamento: list.filter((o) => o.situacao === 'em_andamento').length,
@@ -41,14 +46,14 @@ const PrefeituraObras = () => {
       contratado: list.reduce((a, o) => a + valorAtualizadoObra(o), 0),
       pago: list.reduce((a, o) => a + Number(o.valor_pago), 0),
     };
-  }, [obras]);
+  }, [obrasAno]);
 
   const filtered = useMemo(() => {
     const q = busca.toLowerCase();
-    return (obras ?? []).filter((o) =>
+    return obrasAno.filter((o) =>
       (situacao === 'todas' || (situacao === 'atrasadas' ? isObraAtrasada(o) : o.situacao === situacao)) &&
       (!q || [o.objeto, o.empresa_contratada, o.numero_contrato, o.localizacao].some((v) => v?.toLowerCase().includes(q))));
-  }, [obras, situacao, busca]);
+  }, [obrasAno, situacao, busca]);
 
   const exportCsv = () => {
     const head = ['Objeto','Localização','Situação','Motivo paralisação','Empresa','CNPJ/CPF','Contrato','Processo licitatório','Modalidade','Fonte do recurso','Emenda','Valor contratado','Aditivos','Valor atualizado','Valor pago','Execução física %','Início','Término previsto','Conclusão','Fiscal'];
@@ -83,7 +88,8 @@ const PrefeituraObras = () => {
               <p className="text-sm text-muted-foreground">Portal de Transparência • Obras Públicas</p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <YearFilter selectedYear={ano} onYearChange={setSelectedYear} />
             <Button variant="outline" onClick={exportCsv}><Download className="mr-2 h-4 w-4" />Exportar CSV</Button>
             <Button variant="outline" asChild><Link to={`/p/${slug}`}><ArrowLeft className="mr-2 h-4 w-4" />Voltar</Link></Button>
           </div>

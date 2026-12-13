@@ -31,3 +31,7 @@ export const isObraAtrasada = (
   if (o.situacao === 'concluida' || o.situacao === 'cancelada') return false;
   return differenceInCalendarDays(hoje, parseISO(o.data_prevista_termino)) > 0;
 };
+
+/** Ano da obra: ano de início; sem início, ano de cadastro. */
+export const anoObra = (o: { data_inicio?: string | null; created_at: string }) =>
+  Number(String(o.data_inicio || o.created_at).substring(0, 4));

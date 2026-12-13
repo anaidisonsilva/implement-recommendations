@@ -10,6 +10,13 @@ import {
   Users,
   Receipt,
   HardHat,
+  Zap,
+  PlusCircle,
+  FileBarChart,
+  Landmark,
+  History,
+  Settings,
+  HelpCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -42,9 +49,34 @@ const PrefeituraLayout = ({ children }: PrefeituraLayoutProps) => {
       icon: LayoutDashboard,
     },
     {
+      name: 'Dashboard PIX',
+      href: '/dashboard-pix',
+      icon: Zap,
+    },
+    {
       name: 'Emendas',
       href: `/p/${slug}/emendas`,
       icon: FileText,
+    },
+    {
+      name: 'Nova Emenda',
+      href: '/emendas/nova',
+      icon: PlusCircle,
+    },
+    {
+      name: 'Relatórios',
+      href: '/relatorios',
+      icon: FileBarChart,
+    },
+    {
+      name: 'Contas Bancárias',
+      href: '/relatorios/contas-bancarias',
+      icon: Landmark,
+    },
+    {
+      name: 'Auditoria',
+      href: '/auditoria',
+      icon: History,
     },
     {
       name: 'Obras',
@@ -55,6 +87,16 @@ const PrefeituraLayout = ({ children }: PrefeituraLayoutProps) => {
       name: 'Faturamento',
       href: `/p/${slug}/faturas`,
       icon: Receipt,
+    },
+    {
+      name: 'Configurações',
+      href: '/configuracoes',
+      icon: Settings,
+    },
+    {
+      name: 'Ajuda',
+      href: '/ajuda',
+      icon: HelpCircle,
     },
   ];
 
@@ -96,7 +138,7 @@ const PrefeituraLayout = ({ children }: PrefeituraLayoutProps) => {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-1 p-4">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-4">
         {navigation.map((item) => (
           <Link
             key={item.name}
@@ -160,7 +202,7 @@ const PrefeituraLayout = ({ children }: PrefeituraLayoutProps) => {
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 flex-shrink-0 border-r border-border bg-card md:block">
+      <aside className="hidden w-64 flex-shrink-0 border-r border-border bg-card md:sticky md:top-0 md:block md:h-screen">
         <NavContent />
       </aside>
 

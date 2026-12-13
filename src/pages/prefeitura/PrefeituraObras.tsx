@@ -176,8 +176,8 @@ const PrefeituraObras = () => {
                                 <tr key={i.id} className="border-b border-border/50">
                                   <td className="py-1 pr-2">{i.numero_item}</td><td className="pr-2">{i.descricao}</td><td className="pr-2">{i.unidade}</td>
                                   <td className="pr-2 text-right">{Number(i.quantidade).toLocaleString('pt-BR')}</td>
-                                  <td className="pr-2 text-right">{brl(Number(i.quantidade) * Number(i.valor_unitario_estimado))}</td>
-                                  <td className="text-right">{i.valor_unitario_contratado == null ? '-' : brl(Number(i.quantidade) * Number(i.valor_unitario_contratado))}</td>
+                                  <td className="pr-2 text-right">{brl(Number(i.valor_unitario_estimado))}</td>
+                                  <td className="text-right">{i.valor_unitario_contratado == null ? '-' : brl(Number(i.valor_unitario_contratado))}</td>
                                 </tr>
                               ))}
                             </tbody>

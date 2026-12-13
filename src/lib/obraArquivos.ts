@@ -1,7 +1,8 @@
 /**
  * Leitura dos arquivos do sistema de licitação:
- * - .IMP (inicial): planilha da licitação com itens e valor unitário estimado.
- * - .EXP (final): proposta vencedora com fornecedor e valor unitário contratado.
+ * - .IMP (inicial): planilha da licitação com itens e valor estimado do item.
+ * - .EXP (final): proposta vencedora com fornecedor e valor contratado do item.
+ * O valor de cada arquivo já é o TOTAL do item — não se multiplica pela quantidade.
  * Campos separados por "|". Itens são ligados pelo código (último campo) ou pelo nº do item.
  */
 export interface ArquivoImp {
@@ -70,7 +71,8 @@ export const juntarItens = (imp: ArquivoImp, exp?: ArquivoExp | null) =>
     return { ...i, valor_unitario_contratado: m ? m.valor_unitario_contratado : null };
   });
 
-export const totalItens = (itens: { quantidade: number; valor_unitario_estimado: number; valor_unitario_contratado: number | null }[]) => ({
-  estimado: itens.reduce((a, i) => a + Number(i.quantidade) * Number(i.valor_unitario_estimado), 0),
-  contratado: itens.reduce((a, i) => a + Number(i.quantidade) * Number(i.valor_unitario_contratado ?? 0), 0),
+/** Soma os valores dos itens. Cada valor já é o total do item, então não se multiplica pela quantidade. */
+export const totalItens = (itens: { valor_unitario_estimado: number; valor_unitario_contratado: number | null }[]) => ({
+  estimado: itens.reduce((a, i) => a + Number(i.valor_unitario_estimado), 0),
+  contratado: itens.reduce((a, i) => a + Number(i.valor_unitario_contratado ?? 0), 0),
 });

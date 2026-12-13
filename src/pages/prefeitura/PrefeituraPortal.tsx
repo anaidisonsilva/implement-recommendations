@@ -167,7 +167,7 @@ const PrefeituraPortal = () => {
       valorContrapartida: emendasComValor.reduce((acc, e) => acc + Number(e.contrapartida || 0), 0),
       valorTotal: emendasComValor.reduce((acc, e) => acc + Number(e.valor) + Number(e.contrapartida || 0), 0),
       executado: emendasComValor.reduce((acc, e) => acc + Number(e.valor_executado), 0),
-      valorPrevisto: emendasComValor.reduce((acc, e) => acc + Number(e.valor) + Number(e.contrapartida || 0), 0),
+      valorPrevisto: emendasComValor.reduce((acc, e) => acc + calcRendimentos(e).valorTotal, 0),
       valorEmpenhado: emendasComValor.reduce((acc, e) => acc + calcRendimentos(e).valorEmpenhado, 0),
       valorLiquidado: emendasComValor.reduce((acc, e) => acc + Number(e.valor_liquidado || 0), 0),
       valorPago: emendasComValor.reduce((acc, e) => acc + Number(e.valor_pago || 0), 0),

@@ -125,6 +125,24 @@ export const useUpdatePrefeitura = () => {
   });
 };
 
+export const useUpdateMenuObras = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, mostrar }: { id: string; mostrar: boolean }) => {
+      const { data, error } = await supabase.rpc('configurar_menu_obras', { _prefeitura_id: id, _mostrar: mostrar });
+      if (error) throw error;
+      if (data !== mostrar) throw new Error('Não foi possível confirmar a alteração do menu Obras.');
+      return data;
+    },
+    onSuccess: (mostrar) => {
+      queryClient.invalidateQueries({ queryKey: ['prefeituras'] });
+      queryClient.invalidateQueries({ queryKey: ['prefeitura'] });
+      toast.success(mostrar ? 'Menu Obras visível no portal público.' : 'Menu Obras oculto no portal público.');
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+};
+
 export const useDeletePrefeitura = () => {
   const queryClient = useQueryClient();
 

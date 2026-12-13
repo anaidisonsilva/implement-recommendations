@@ -64,6 +64,13 @@
       "when": 1797188156049,
       "tag": "0008_substituir_itens_obra_atomicamente",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797188443432,
+      "tag": "0009_configurar_menu_obras_com_permissao_municipal",
+      "breakpoints": true
     }
   ]
 }

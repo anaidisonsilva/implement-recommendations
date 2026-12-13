@@ -1061,6 +1061,10 @@ export type Database = {
       }
     }
     Functions: {
+      configurar_menu_obras: {
+        Args: { _mostrar: boolean; _prefeitura_id: string }
+        Returns: boolean
+      }
       get_user_prefeitura: { Args: { _user_id: string }; Returns: string }
       has_role: {
         Args: {
